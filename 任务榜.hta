@@ -1,0 +1,18 @@
+<html><head><meta http-equiv="x-ua-compatible" content="IE=edge"><title>任务榜启动器</title><HTA:APPLICATION APPLICATIONNAME="任务榜" BORDER="none" CAPTION="no" SHOWINTASKBAR="no" SINGLEINSTANCE="yes" WINDOWSTATE="minimize"></head><body><script language="VBScript">
+Sub Window_OnLoad
+  Set sh=CreateObject("WScript.Shell")
+  folder=Replace(location.pathname,"/","")
+  folder=Left(folder,InStrRev(folder,"\"))
+  py=""
+  Set ex=sh.Exec("cmd /c where python")
+  Do Until ex.StdOut.AtEndOfStream
+    line=Trim(ex.StdOut.ReadLine)
+    If InStr(LCase(line),"python.exe")>0 Then py=line:Exit Do
+  Loop
+  If py="" Then MsgBox "找不到 Python。请安装 Python 3.10 或更新版本。":window.close:Exit Sub
+  sh.Run """" & py & """ """ & folder & "server.py"""",0,False
+  WScript.Sleep 900
+  sh.Run "http://localhost:8787",1,False
+  window.close
+End Sub
+</script></body></html>
