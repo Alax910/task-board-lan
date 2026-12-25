@@ -1,5 +1,5 @@
-# runtime data
-/data.json
+data.json
+sessions.json
+uploads/
 __pycache__/
 *.pyc
-.DS_Store

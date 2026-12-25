@@ -1,39 +1,2097 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>任务榜 · 协作看板</title>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOSO Robotics · 事项进展看板</title>
 <style>
-:root{--bg:#f7f8fa;--surface:#fff;--surface-muted:#f1f3f5;--border:#e3e7eb;--primary:#2563eb;--primary-hover:#1d4ed8;--success:#16a34a;--warning:#d97706;--danger:#dc2626;--text:#17202a;--muted:#667085;--disabled:#98a2b3;--r-sm:8px;--r-md:12px;--shadow-sm:0 1px 2px rgb(16 24 40/.06);--shadow-md:0 8px 24px rgb(16 24 40/.10);--ease:220ms ease-out}
-*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}button,input,textarea,select{font:inherit}button{border:1px solid var(--border);border-radius:var(--r-sm);padding:9px 12px;background:var(--surface);color:var(--text);cursor:pointer;transition:border-color var(--ease),background var(--ease),color var(--ease),transform var(--ease)}button:hover{border-color:#b8c3d1;background:#fbfcfd}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid rgb(37 99 235/.28);outline-offset:2px}.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:650}.primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:#fff}.shell{width:min(1440px,calc(100% - 48px));margin:auto}.top{position:sticky;top:0;z-index:4;background:rgb(255 255 255/.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}.bar{min-height:68px;display:flex;align-items:center;gap:16px}.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}.logo-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#e8efff;color:var(--primary);font-weight:800}.logo{font-size:18px;font-weight:750;letter-spacing:-.02em}.top-sub{color:var(--muted);font-size:13px}.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}.identity{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-right:4px}.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#eaf2ff;color:#1e4fb5;font-weight:700}.hero{display:flex;align-items:end;gap:24px;padding:36px 0 24px}.hero h1{margin:0;font-size:30px;letter-spacing:-.03em}.hero p{margin:5px 0 0;color:var(--muted)}.hero-meta{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--success)}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}.summary-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:16px;box-shadow:var(--shadow-sm)}.summary-label{color:var(--muted);font-size:13px}.summary-value{font-size:24px;font-weight:750;margin-top:4px}.tabs-wrap{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);margin-bottom:16px}.tabs{display:flex;gap:4px;overflow:auto}.tab{border:0;border-bottom:2px solid transparent;border-radius:0;padding:11px 13px;color:var(--muted);white-space:nowrap;background:transparent}.tab:hover{color:var(--text);background:transparent}.tab.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:700}.board{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:12px;align-items:start;padding-bottom:96px;overflow-x:auto}.col{background:var(--surface-muted);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;min-height:390px}.col-head{display:flex;align-items:center;justify-content:space-between;margin:2px 3px 12px}.col h2{font-size:13px;margin:0;font-weight:750}.count{color:var(--muted);font-weight:500}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:14px;margin-bottom:10px;box-shadow:var(--shadow-sm);cursor:pointer;transition:box-shadow var(--ease),transform var(--ease),border-color var(--ease)}.card:hover{border-color:#c7d2e0;box-shadow:var(--shadow-md);transform:translateY(-1px)}.card h3{margin:0 0 7px;font-size:15px;line-height:1.4}.card p{margin:9px 0;color:#475467;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.card-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.badge{font-size:12px;padding:3px 7px;border-radius:6px;background:#eaf2ff;color:#2458bd}.deadline{font-size:12px;color:#a15c16}.progress{height:6px;background:#e8ecf1;border-radius:99px;overflow:hidden;margin:12px 0 6px}.progress i{display:block;height:100%;background:var(--primary);border-radius:99px}.people{font-size:12px;color:var(--muted)}.fab{position:fixed;right:28px;bottom:28px;border-radius:999px;padding:12px 18px;box-shadow:var(--shadow-md);z-index:3}.overlay{position:fixed;inset:0;background:rgb(15 23 42/.38);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.dialog{background:var(--surface);width:min(680px,100%);max-height:92vh;overflow:auto;border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 20px 50px rgb(15 23 42/.18)}.dialog h2{margin:0 0 18px;font-size:21px}.field{margin:16px 0}.field label{display:block;font-size:13px;color:#475467;margin-bottom:6px;font-weight:600}.field input,.field textarea,.field select{width:100%;border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;background:#fff;color:var(--text)}.field textarea{min-height:100px;resize:vertical}.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}.assignees{display:flex;gap:7px;flex-wrap:wrap}.assignee{padding:6px 10px;background:var(--surface-muted);border-radius:var(--r-sm)}.timeline{border-left:2px solid #dbe3ee;margin:16px 0 0 5px;padding-left:16px}.event{margin:0 0 14px}.event b{font-size:13px}.event p{margin:3px 0;color:#546275;white-space:pre-wrap}.notice{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:11px 16px;background:#17202a;color:#fff;border-radius:var(--r-sm);box-shadow:var(--shadow-md);display:none;z-index:8}.empty{text-align:center;color:var(--muted);padding:70px 8px;font-size:13px}.network-option{display:block;padding:14px;border:1px solid var(--border);border-radius:var(--r-md);margin:10px 0;cursor:pointer}.network-option:hover{border-color:#b8c8e8;background:#fbfdff}.network-option p{margin:4px 0;color:var(--muted)}@media(max-width:1100px){.board{grid-template-columns:repeat(5,minmax(190px,1fr))}}@media(max-width:700px){.shell{width:min(100% - 32px,560px)}.bar{min-height:60px;gap:10px;flex-wrap:wrap;padding:10px 0}.top-sub{display:none}.top-actions{width:100%;margin-left:0}.identity{margin-left:auto}.hero{align-items:flex-start;flex-direction:column;padding:24px 0 18px;gap:10px}.hero h1{font-size:26px}.hero-meta{margin-left:0}.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.summary-card{padding:12px}.summary-value{font-size:20px}.board{margin-right:-16px;padding-right:16px}.fab{right:16px;bottom:16px}.dialog{padding:20px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:0.01ms!important}}
-</style></head><body><header class="top"><div class="shell bar"><div class="brand"><span class="logo-mark">✓</span><span class="logo">任务榜</span><span class="top-sub">团队协作看板</span></div><div class="top-actions"><button id="network">网络连接</button><button id="permissions">权限管理</button><button id="audit">审计日志</button><div class="identity"><span class="avatar" id="avatar">?</span><span id="who"></span></div><button id="change">登记名字</button></div></div></header><main class="shell"><section class="hero"><div><h1>团队任务</h1><p>把任务放在同一块看板里，进度和责任清晰可见。</p></div><div class="hero-meta"><span class="sync-dot" id="syncDot"></span><span id="connectionState">已连接</span><span id="updated">正在同步</span><span id="queueCount"></span></div></section><section class="summary" id="summary"><div class="summary-card"><div class="summary-label">全部任务</div><div class="summary-value" id="sum-all">0</div></div><div class="summary-card"><div class="summary-label">进行中</div><div class="summary-value" id="sum-doing">0</div></div><div class="summary-card"><div class="summary-label">待审核</div><div class="summary-value" id="sum-submitted">0</div></div><div class="summary-card"><div class="summary-label">已完成</div><div class="summary-value" id="sum-approved">0</div></div></section><div class="tabs-wrap"><nav class="tabs" aria-label="任务筛选"><button class="tab on" data-filter="all">全部</button><button class="tab" data-filter="open">待认领</button><button class="tab" data-filter="doing">进行中</button><button class="tab" data-filter="submitted">待审核</button><button class="tab" data-filter="returned">已退回</button><button class="tab" data-filter="approved">已完成</button></nav></div><section class="board" id="board" aria-live="polite"></section></main><button class="fab primary" id="new">＋ 发布任务</button><div class="overlay" id="overlay" role="dialog" aria-modal="true"><div class="dialog" id="dialog"></div></div><div class="notice" id="notice" role="status"></div><script>
-const ROLE_LABELS={worker:'负责人',publisher:'发布人',reviewer:'审核人',boss:'老板'};const ROLE_PERMISSIONS={worker:['claim','comment','update_own'],publisher:['publish','claim','comment','update_own','review'],reviewer:['claim','comment','update_own','review'],boss:['claim','comment','update_own','review']};const $=x=>document.getElementById(x),makeOpId=()=>`op_${Date.now()}_${Math.random().toString(36).slice(2)}`,readQueue=()=>{try{return JSON.parse(localStorage.taskBoardQueue||'[]')}catch{return[]}},saveQueue=q=>localStorage.taskBoardQueue=JSON.stringify(q),setConnectionStatus=online=>{let label=$('connectionState');if(label)label.textContent=online?'已连接':'离线，等待重连';let dot=$('syncDot');if(dot)dot.style.background=online?'var(--success)':'var(--warning)';updateQueueCount()},updateQueueCount=()=>{let n=readQueue().length,c=$('queueCount');if(c)c.textContent=n?`· ${n} 个操作待同步`:''},queueable=u=>u==='/api/tasks'||u.startsWith('/api/tasks/')||u.startsWith('/api/people/'),api=async(u,o={})=>{let method=o.method||'GET',body=o.body,opId=o.opId||makeOpId(),headers={'Content-Type':'application/json',...(o.headers||{})};if(method==='POST')headers['X-Operation-Id']=opId;let r;try{r=await fetch(u,{...o,headers})}catch(e){if(method==='POST'&&queueable(u)){let item={id:opId,path:u,body:typeof body==='string'?JSON.parse(body||'{}'):body,createdAt:new Date().toISOString()};let q=readQueue();q.push(item);saveQueue(q);applyOptimistic(item.path,item.body);setConnectionStatus(false);notice('网络中断，操作已加入离线队列');return {queued:true,opId}}throw Error('无法连接任务榜服务，请检查局域网地址和服务状态')}let j;try{j=await r.json()}catch(e){throw Error('服务返回了无效响应，请重启启动任务榜.bat')}if(!r.ok)throw Error(j.error||'操作失败');setConnectionStatus(true);return j},esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=s=>s?new Date(s).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';let me=JSON.parse(localStorage.taskBoardMe||'null');let state={people:[],tasks:[],events:[]},filter='all';
-async function showNetwork(){try{let a=await api('/api/network'),selected=localStorage.taskBoardNetwork||a.find(x=>x.selected)?.ip||a[0]?.ip;overlay('<h2>网络连接</h2><p class="muted">默认使用当前系统网络进行实时同步。需要时可以手动选择网卡，并把对应地址发给同事。</p>'+a.map(x=>`<label class="network-option"><input type="radio" name="net" value="${esc(x.ip)}" ${x.ip===selected?'checked':''}> <b>${esc(x.name)}</b><p>${esc(x.url)}</p></label>`).join('')+'<div class="actions"><button onclick="closeOverlay()">取消</button><button class="primary" id="useNetwork">使用此网络</button></div>');$('useNetwork').onclick=async()=>{let x=a.find(q=>q.ip==document.querySelector('input[name=net]:checked')?.value);if(x){localStorage.taskBoardNetwork=x.ip;await navigator.clipboard?.writeText(x.url);closeOverlay();notice('已选择 '+x.name+'，地址已复制')}}}catch(e){notice(e.message)}}
-function notice(s){$('notice').textContent=s;$('notice').style.display='block';setTimeout(()=>$('notice').style.display='none',2300)}
-function overlay(html){$('dialog').innerHTML=html;$('overlay').style.display='flex'}function closeOverlay(){ $('overlay').style.display='none'}$('overlay').onclick=e=>{if(e.target===$('overlay'))closeOverlay()};
-function register(){overlay('<h2>进入任务榜</h2><p class="muted">不需要注册账号，登记名字后即可进入。角色只用于显示和权限控制。</p><div class="field"><label>你的名字</label><input id="name" placeholder="例如：张三" autofocus></div><div class="field"><label>角色</label><select id="role"><option value="worker">负责人</option><option value="publisher">发布人</option><option value="boss">老板</option><option value="reviewer">审核人</option></select></div><div class="actions"><button class="primary" id="saveMe">进入任务榜</button></div>');$('saveMe').onclick=async()=>{try{me=await api('/api/people',{method:'POST',body:JSON.stringify({name:$('name').value,role:$('role').value})});localStorage.taskBoardMe=JSON.stringify(me);closeOverlay();render()}catch(e){notice(e.message)}}}
-function person(id){return state.people.find(x=>x.id===id)?.name||'未登记'}function statusLabel(s){return ({open:'待认领',doing:'进行中',submitted:'待审核',returned:'已退回',approved:'已完成'})[s]||s}function deadlineLabel(t){if(t.deadlineAt){let d=new Date(t.deadlineAt);if(!isNaN(d))return d.toLocaleString('zh-CN',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}return t.deadline||''}function group(s){return state.tasks.filter(x=>x.status===s&&(filter==='all'||filter===s))}
-function render(){let counts=Object.fromEntries(['open','doing','submitted','returned','approved'].map(k=>[k,state.tasks.filter(t=>t.status===k).length]));$('sum-all').textContent=state.tasks.length;$('sum-doing').textContent=counts.doing;$('sum-submitted').textContent=counts.submitted;$('sum-approved').textContent=counts.approved;if(!me){$('who').textContent='';$('avatar').textContent='?';$('change').textContent='登记名字';if(!$('name'))register()}else{$('who').textContent=`${me.name} · ${ROLE_LABELS[me.role]||me.role}`;$('avatar').textContent=(me.name||'?').slice(0,1);$('change').textContent='切换身份'}let cols=[['open','待认领'],['doing','进行中'],['submitted','待审核'],['returned','已退回'],['approved','已完成']];$('board').innerHTML=cols.map(([st,n])=>`<section class="col"><div class="col-head"><h2>${n}</h2><span class="count">${counts[st]}</span></div>${group(st).map(card).join('')||'<div class="empty">暂无任务<br><span>任务出现后会显示在这里</span></div>'}</section>`).join('')}
-function card(t){let names=t.assigneeIds.map(person);return `<article class="card" data-id="${t.id}"><h3>${esc(t.title)}</h3><span class="badge">${statusLabel(t.status)}</span>${deadlineLabel(t)?` <span class="deadline">截止 ${esc(deadlineLabel(t))}</span>`:''}<p>${esc(t.content)}</p><div class="progress"><i style="width:${t.progress}%"></i></div><div class="people">${t.progress}% · ${names.length?esc(names.join('、')):'还没有人认领'}</div></article>`}
-function localDateTime(){let d=new Date(),pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}function newTask(){if(!me||!me.permissions?.includes('publish'))return notice('当前角色没有发布任务权限');overlay('<h2>发布任务</h2><div class="field"><label>标题</label><input id="title" placeholder="例如：整理客户会议纪要"></div><div class="field"><label>任务内容</label><textarea id="content" placeholder="说明目标、交付标准和注意事项"></textarea></div><div class="field"><label>时间限制</label><select id="deadlineMode"><option value="at">截止到具体时间</option><option value="duration">从现在起持续一段时间</option><option value="none">暂不设置</option></select></div><div id="deadlineFields"></div><div class="actions"><button onclick="closeOverlay()">取消</button><button class="primary" id="create">发布</button></div>');let renderDeadline=()=>{let mode=$('deadlineMode').value;$('deadlineFields').innerHTML=mode==='at'?'<div class="field"><label>截止时间</label><input id="deadlineAt" type="datetime-local" value="'+localDateTime()+'"></div>':mode==='duration'?'<div class="field"><label>持续时长</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><input id="days" type="number" min="0" value="0" placeholder="天"><input id="hours" type="number" min="0" value="0" placeholder="小时"><input id="minutes" type="number" min="0" value="30" placeholder="分钟"></div><small class="muted">填写天、小时、分钟，系统会自动换算截止时间</small></div>':''};$('deadlineMode').onchange=renderDeadline;renderDeadline();$('create').onclick=async()=>{try{let mode=$('deadlineMode').value,minutes=mode==='duration'?Math.max(0,Number($('days').value||0)*1440+Number($('hours').value||0)*60+Number($('minutes').value||0)):0,result=await api('/api/tasks',{method:'POST',body:JSON.stringify({title:$('title').value,content:$('content').value,deadlineMode:mode,deadlineAt:mode==='at'?$('deadlineAt').value:'',durationMinutes:minutes,publisherId:me.id})});closeOverlay();notice(result.queued?'已加入离线队列，联网后自动同步':'任务已发布')}catch(e){notice(e.message)}}}
-function detail(t){let mine=t.assigneeIds.includes(me?.id),events=state.events.filter(e=>e.taskId===t.id).slice().reverse(),files=t.updates.flatMap(u=>u.attachments||[]),comments=t.comments||[];overlay(`<h2>${esc(t.title)}</h2><span class="badge">${statusLabel(t.status)}</span>${deadlineLabel(t)?`　<span class="deadline">截止 ${esc(deadlineLabel(t))}</span>`:''}<p>${esc(t.content)}</p><p class="people">发布人：${esc(person(t.publisherId))}　负责人：${esc(t.assigneeIds.map(person).join('、')||'未认领')}</p><div class="progress"><i style="width:${t.progress}%"></i></div><p>当前进度 ${t.progress}%</p>${files.length?'<p>附件　'+files.map(f=>`<a href="${f.data}" download="${esc(f.name)}">${esc(f.name)}</a>`).join('　')+'</p>':''}<div id="actions"></div><div class="field"><label>评论</label><textarea id="commentText" placeholder="写下进展、提醒或补充信息"></textarea><div class="actions"><button class="primary" id="commentSend">发表评论</button></div></div><div class="timeline">${comments.map(c=>`<div class="event"><b>${esc(person(c.personId))} · ${fmt(c.time)}</b><p>${esc(c.text)}</p></div>`).join('')||'<span class="muted">暂无评论</span>'}</div><h3>操作记录</h3><div class="timeline">${events.map(e=>`<div class="event"><b>${esc(e.person)} · ${fmt(e.time)}</b><p>${esc(e.detail)}</p></div>`).join('')||'<span class="muted">暂无操作记录</span>'}</div><div class="actions"><button onclick="closeOverlay()">关闭</button></div>`);let a=$('actions');if(t.status==='open'&&!mine)a.innerHTML='<button class="primary" id="claim">认领任务</button>';if(mine&&(t.status==='doing'||t.status==='returned'))a.innerHTML='<button class="primary" id="update">反馈进度</button>';if(me?.permissions?.includes('review')&&t.status==='submitted')a.innerHTML='<button class="primary" id="pass">审核通过</button><button id="back">退回修改</button>';if($('claim'))$('claim').onclick=()=>act(t,'claim',{});if($('update'))$('update').onclick=()=>update(t);if($('pass'))$('pass').onclick=()=>act(t,'review',{approved:true});if($('back'))$('back').onclick=()=>{let reason=prompt('请填写退回原因');if(reason)act(t,'review',{approved:false,reason})};$('commentSend').onclick=async()=>{try{let text=$('commentText').value.trim(),result=await api('/api/tasks/'+t.id+'/comment',{method:'POST',body:JSON.stringify({personId:me.id,text})});if(result.queued){notice('评论已加入离线队列')}else{notice('评论已发表');await sync();detail(state.tasks.find(x=>x.id===t.id)||t)}}catch(e){notice(e.message)}}}
-async function act(t,a,x){try{let result=await api('/api/tasks/'+t.id+'/'+a,{method:'POST',body:JSON.stringify({...x,personId:me.id})});closeOverlay();notice(result.queued?'已加入离线队列，联网后自动同步':'操作已保存')}catch(e){notice(e.message)}}
-function update(t){overlay('<h2>反馈进度</h2><div class="field"><label>完成百分比</label><input id="pct" type="number" min="0" max="100" value="'+t.progress+'"></div><div class="field"><label>进度说明</label><textarea id="ut" placeholder="本次完成了什么，还有什么阻碍"></textarea></div><div class="field"><label>附件</label><input id="file" type="file" multiple><small class="muted">单次附件建议不超过 8 MB</small></div><div class="actions"><button onclick="closeOverlay()">取消</button><button class="primary" id="send">提交反馈</button></div>');$('send').onclick=async()=>{let files=[...$('file').files],attachments=[];for(let f of files){if(f.size>8e6){notice(f.name+' 太大');return}attachments.push(await new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:r.result});r.onerror=no;r.readAsDataURL(f)}))}act(t,'update',{percent:$('pct').value,text:$('ut').value,attachments})}}
-function showPermissions(){if(!me)return notice('请先登记名字');let rows=state.people.map(p=>`<div class="network-option"><b>${esc(p.name)}</b><span class="muted">　${esc(ROLE_LABELS[p.role]||p.role)}</span><div class="actions"><select id="role_${p.id}"><option value="worker" ${p.role==='worker'?'selected':''}>负责人</option><option value="publisher" ${p.role==='publisher'?'selected':''}>发布人</option><option value="boss" ${p.role==='boss'?'selected':''}>老板</option><option value="reviewer" ${p.role==='reviewer'?'selected':''}>审核人</option></select><button data-save-role="${p.id}">保存权限</button></div></div>`).join('');overlay('<h2>权限管理</h2><p class="muted">同一局域网内登记过名字的人都可以调整角色。每次调整都会写入审计日志。</p>'+rows+'<div class="actions"><button onclick="closeOverlay()">关闭</button></div>');document.querySelectorAll('[data-save-role]').forEach(b=>b.onclick=async()=>{let id=b.dataset.saveRole;try{let changed=await api('/api/people/'+id+'/role',{method:'POST',body:JSON.stringify({actorId:me.id,role:$('role_'+id).value})});if(id===me.id){me=changed;localStorage.taskBoardMe=JSON.stringify(me)}notice('权限已更新');await sync();render();showPermissions()}catch(e){notice(e.message)}})}
-function showAudit(){let rows=state.events.map(e=>`<div class="event"><b>${esc(e.person||'系统')} · ${fmt(e.time)}</b><p>${esc(e.detail)}</p></div>`).join('')||'<span class="muted">暂无审计记录</span>';overlay('<h2>审计日志</h2><p class="muted">记录发布、认领、进度、评论、审核和权限变化。</p><div class="timeline">'+rows+'</div><div class="actions"><button onclick="closeOverlay()">关闭</button></div>')}
-$('network').onclick=showNetwork;$('permissions').onclick=showPermissions;$('audit').onclick=showAudit;$('new').onclick=newTask;$('change').onclick=()=>{localStorage.removeItem('taskBoardMe');me=null;register()};document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));render()});$('board').onclick=e=>{let c=e.target.closest('.card');if(c)detail(state.tasks.find(t=>t.id===c.dataset.id))};
-function applyOptimistic(path,body){let bits=path.split('/'),t=state.tasks.find(x=>x.id===bits[3]);if(path==='/api/tasks'){let temp={id:'local_'+body.title+'_'+Date.now(),title:body.title,content:body.content||'',deadline:body.deadline||'',publisherId:body.publisherId,assigneeIds:[],claims:[],updates:[],comments:[],progress:0,status:'open',createdAt:new Date().toISOString()};state.tasks.unshift(temp)}else if(path.startsWith('/api/people/')&&bits[4]==='role'){let p=state.people.find(x=>x.id===bits[3]);if(p){p.role=body.role;p.permissions=ROLE_PERMISSIONS[body.role]||[]}}else if(t&&bits[4]==='claim'){if(!t.assigneeIds.includes(body.personId))t.assigneeIds.push(body.personId);t.status='doing';t.claims=t.claims||[];t.claims.push({personId:body.personId,claimedAt:new Date().toISOString()})}else if(t&&bits[4]==='update'){let pct=Math.max(0,Math.min(100,Number(body.percent)||0));t.progress=pct;t.status=pct>=100?'submitted':'doing';t.updates=t.updates||[];t.updates.push({id:'local_'+Date.now(),personId:body.personId,percent:pct,text:body.text||'',attachments:body.attachments||[],time:new Date().toISOString()})}else if(t&&bits[4]==='review'){t.status=body.approved?'approved':'returned';t.review={approved:!!body.approved,personId:body.personId,time:new Date().toISOString(),reason:body.reason||''}}else if(t&&bits[4]==='comment'){t.comments=t.comments||[];t.comments.push({id:'local_'+Date.now(),personId:body.personId,text:body.text||'',time:new Date().toISOString()})}render()}
-let flushing=false;async function flushQueue(){if(flushing||!navigator.onLine)return;let q=readQueue();if(!q.length){updateQueueCount();return}flushing=true;setConnectionStatus(false);try{for(let item of [...q]){let r=await fetch(item.path,{method:'POST',headers:{'Content-Type':'application/json','X-Operation-Id':item.id},body:JSON.stringify(item.body)});if(!r.ok){let j=await r.json().catch(()=>({}));if(r.status>=400&&r.status<500){q=q.filter(x=>x.id!==item.id);saveQueue(q);updateQueueCount();notice(j.error||'离线操作无法执行');continue}throw Error(j.error||'离线操作同步失败')}q=q.filter(x=>x.id!==item.id);saveQueue(q);updateQueueCount()}setConnectionStatus(true);await sync();notice('离线操作已全部同步')}catch(e){saveQueue(q);setConnectionStatus(false)}finally{flushing=false;updateQueueCount()}}
-let eventSource=null,reconnectDelay=1000;function connectRealtime(){if(eventSource)eventSource.close();eventSource=new EventSource('/api/events');eventSource.onopen=()=>{reconnectDelay=1000;setConnectionStatus(true);flushQueue()};eventSource.onmessage=e=>{try{let incoming=JSON.parse(e.data);if(incoming.tasks){state=incoming;render();$('updated').textContent='实时同步'}}catch(_){}};eventSource.onerror=()=>{setConnectionStatus(false);eventSource.close();setTimeout(connectRealtime,reconnectDelay);reconnectDelay=Math.min(reconnectDelay*2,15000)}}
-async function sync(){try{state=await api('/api/state');$('updated').textContent='刚刚同步';render()}catch(e){setConnectionStatus(false);$('updated').textContent='等待重连'}}
-window.addEventListener('online',()=>{setConnectionStatus(true);connectRealtime();flushQueue()});window.addEventListener('offline',()=>setConnectionStatus(false));updateQueueCount();sync();connectRealtime();setInterval(()=>{if(!eventSource||eventSource.readyState!==1)sync()},10000);
+:root{
+  --paper:#f5f5f3;
+  --paper-2:#ecece9;
+  --surface:#ffffff;
+  --surface-2:#f8f8f6;
+  --surface-3:#f1f1ee;
+  --line:rgba(17,17,17,.08);
+  --line-2:rgba(17,17,17,.14);
+  --line-strong:rgba(17,17,17,.30);
+  --text:#111111;
+  --text-2:#3f3f46;
+  --muted:#71717a;
+  --accent:#111111;
+  --accent-hover:#27272a;
+  --blue:#1d4ed8;
+  --blue-soft:#eff6ff;
+  --blue-border:#bfdbfe;
+  --green:#047857;
+  --green-soft:#ecfdf5;
+  --green-border:#a7f3d0;
+  --amber:#b45309;
+  --amber-soft:#fffbeb;
+  --amber-border:#fde68a;
+  --red:#be123c;
+  --red-soft:#fff1f2;
+  --red-border:#fecdd3;
+  --purple:#6d28d9;
+  --purple-soft:#f5f3ff;
+  --purple-border:#ddd6fe;
+  --shadow-sm:0 1px 3px rgba(17,17,17,.04),0 4px 12px rgba(17,17,17,.03);
+  --shadow:0 14px 36px -8px rgba(17,17,17,.09),0 4px 12px -4px rgba(17,17,17,.04);
+  --shadow-lg:0 28px 72px -16px rgba(17,17,17,.20);
+  --radius:12px;
+  --radius-sm:8px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+html,body{
+  margin:0;padding:0;min-height:100vh;color:var(--text);
+  background:
+    radial-gradient(960px 420px at 50% -8%, rgba(90,119,143,.10), transparent 66%),
+    radial-gradient(640px 420px at 90% 100%, rgba(17,17,17,.025), transparent 65%),
+    var(--paper);
+  background-attachment:fixed;
+  font-family:"Inter","Microsoft YaHei","PingFang SC",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(17,17,17,.16);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(17,17,17,.30)}
+button,input,textarea,select{font-family:inherit;font-size:14px}
+button{cursor:pointer}
+a{color:var(--text);text-decoration:none;border-bottom:1px solid rgba(17,17,17,.24);transition:border-color .15s}
+a:hover{border-bottom-color:#111111}
+
+/* 品牌字标（DOSO robotics 亮色版） */
+.doso-mark{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1;user-select:none}
+.doso-word{
+  font-size:17px;font-weight:800;letter-spacing:.26em;color:#111111;
+  font-family:"Inter","Segoe UI",sans-serif;margin-right:-.26em;
+}
+.doso-subword{
+  font-size:9px;font-weight:500;letter-spacing:.42em;color:rgba(17,17,17,.58);
+  text-transform:lowercase;margin-top:3px;margin-right:-.42em;
+}
+
+/* 顶栏（极简亮白磨砂通栏） */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border-bottom:1px solid var(--line);
+  padding:0 36px;height:72px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.brand{display:flex;align-items:center;gap:16px;flex-shrink:0}
+.brand-divider{width:1px;height:22px;background:rgba(17,17,17,.14)}
+.brand-text{display:flex;flex-direction:column;line-height:1.25}
+.brand-title{font-weight:600;font-size:13.5px;color:#111111;letter-spacing:.06em}
+.brand-sub{font-size:10.5px;color:var(--muted);letter-spacing:.10em;margin-top:1px}
+
+/* 顶栏导航（官网同款无框纯黑底线风格） */
+.nav-pills{display:flex;align-items:center;gap:28px;overflow-x:auto;max-width:100%;padding:4px 0}
+.nav-pill{
+  position:relative;border:none;background:transparent;color:var(--muted);
+  padding:8px 2px;font-weight:500;font-size:14px;letter-spacing:.02em;
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex-shrink:0;
+  transition:color .18s ease;
+}
+.nav-pill::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;
+  background:#111111;transform:scaleX(0);transform-origin:left;transition:transform .22s ease;
+}
+.nav-pill:hover{color:#111111}
+.nav-pill.active{color:#111111;font-weight:600}
+.nav-pill.active::after{transform:scaleX(1)}
+.nav-badge{
+  font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;
+  background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--line-2);font-variant-numeric:tabular-nums;
+}
+.nav-pill.active .nav-badge{background:#111111;color:#ffffff;border-color:#111111}
+
+.topbar-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+
+/* 按钮（全圆角胶囊极简黑白体系） */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:999px;padding:8px 16px;font-weight:500;font-size:13px;letter-spacing:.02em;
+  border:1px solid var(--line-2);background:#ffffff;color:var(--text);
+  transition:all .18s ease;white-space:nowrap;
+}
+.btn:hover{background:var(--surface-2);border-color:var(--line-strong);color:#000000}
+.btn-primary{
+  background:#111111;color:#ffffff;border-color:#111111;font-weight:600;
+  box-shadow:0 6px 18px rgba(17,17,17,.14);
+}
+.btn-primary:hover{background:#27272a;border-color:#27272a;color:#ffffff;transform:translateY(-1px)}
+.btn-soft{background:var(--surface-3);color:#111111;border-color:var(--line-2);font-weight:600}
+.btn-soft:hover{background:#111111;color:#ffffff;border-color:#111111}
+.btn-danger{background:var(--red-soft);color:var(--red);border-color:var(--red-border)}
+.btn-danger:hover{background:#ffe4e6;border-color:#fda4af;color:#9f1239}
+.btn-sm{padding:6px 13px;font-size:12.5px}
+.btn-xs{padding:3.5px 10px;font-size:12px}
+
+/* 官网标志性带白圆箭头的深黑大胶囊主按钮 */
+.btn-capsule-hero{
+  width:100%;height:48px;border-radius:999px;border:none;
+  background:#111111;color:#ffffff;font-weight:600;font-size:14.5px;letter-spacing:.04em;
+  padding:0 8px 0 22px;display:inline-flex;align-items:center;justify-content:space-between;
+  box-shadow:0 12px 28px rgba(17,17,17,.16);transition:all .18s ease;margin-top:8px;
+}
+.btn-capsule-hero:hover{background:#27272a;transform:translateY(-1px)}
+.btn-capsule-arrow{
+  width:34px;height:34px;border-radius:50%;background:#ffffff;color:#111111;
+  display:inline-flex;align-items:center;justify-content:center;font-size:15px;
+  transition:transform .18s ease;
+}
+.btn-capsule-hero:hover .btn-capsule-arrow{transform:translateX(2px)}
+
+.user-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:4px 13px 4px 5px;border-radius:999px;
+  background:#ffffff;border:1px solid var(--line-2);
+  cursor:pointer;transition:all .16s ease;color:var(--text);
+}
+.user-chip:hover{border-color:var(--line-strong);background:var(--surface-2)}
+.avatar{
+  width:26px;height:26px;border-radius:50%;
+  background:#111111;color:#ffffff;
+  font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+
+/* 主容器 */
+.container{max-width:1400px;margin:0 auto;padding:28px 36px 72px}
+
+/* 统计栏（官网同款瑞士极简顶线数字网格） */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin-bottom:26px}
+.stat-card{
+  position:relative;
+  background:rgba(255,255,255,.55);border:none;border-top:1px solid rgba(17,17,17,.14);
+  border-radius:0 0 12px 12px;padding:18px 16px 16px;cursor:pointer;
+  transition:all .2s ease;display:flex;flex-direction:column;gap:8px;
+}
+.stat-card::before{
+  content:"";position:absolute;top:-1px;left:0;right:0;height:2px;
+  background:#111111;transform:scaleX(0);transform-origin:left;transition:transform .24s ease;
+}
+.stat-card:hover{background:#ffffff;box-shadow:var(--shadow-sm)}
+.stat-card:hover::before,.stat-card.active::before{transform:scaleX(1)}
+.stat-card.active{background:#ffffff;box-shadow:var(--shadow-sm)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stat-label{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.stat-icon{color:rgba(17,17,17,.36);display:inline-flex;align-items:center;justify-content:center}
+.stat-card.active .stat-icon{color:#111111}
+.stat-num{
+  font-size:34px;font-weight:300;color:#111111;line-height:1.1;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+}
+.stat-card.st-doing .stat-num{color:var(--blue)}
+.stat-card.st-blocked .stat-num{color:var(--amber)}
+.stat-card.st-done .stat-num{color:var(--green)}
+.stat-sub{font-size:12px;color:var(--muted)}
+
+/* 筛选条 */
+.toolbar{
+  background:#ffffff;border:1px solid var(--line);
+  border-radius:var(--radius);padding:12px 16px;margin-bottom:30px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:var(--shadow-sm);
+}
+.toolbar-left{display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1}
+.toolbar-right{display:flex;align-items:center;gap:8px}
+.search-wrap{position:relative;min-width:240px;flex:1;max-width:360px}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;display:flex}
+.search-wrap .input{width:100%;padding-left:38px}
+.input,.select,.textarea{
+  border:1px solid var(--line-2);border-radius:var(--radius-sm);padding:8.5px 12px;
+  background:#ffffff;color:var(--text);outline:none;
+  transition:border-color .16s,box-shadow .16s;
+}
+.select option{background:#ffffff;color:#111111}
+.input::placeholder,.textarea::placeholder{color:#a1a1aa}
+.input:hover,.select:hover,.textarea:hover{border-color:var(--line-strong)}
+.input:focus,.select:focus,.textarea:focus{border-color:#111111;box-shadow:0 0 0 3px rgba(17,17,17,.07)}
+
+/* 官网胶囊切换条（亮色版） */
+.view-toggle{
+  display:inline-flex;background:var(--surface-3);padding:3px;border-radius:999px;
+  border:1px solid var(--line);
+}
+.view-btn{
+  border:none;background:transparent;padding:6px 14px;border-radius:999px;
+  font-size:12.5px;font-weight:500;color:var(--muted);
+  display:inline-flex;align-items:center;gap:5px;transition:all .16s;
+}
+.view-btn.active{background:#111111;color:#ffffff;font-weight:600}
+
+/* 项目分组（瑞士 01/02/03 大号索引编号） */
+.project-group{margin-bottom:36px}
+.project-header{
+  display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+  margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line-2);
+}
+.project-title-wrap{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.project-idx{
+  font-size:22px;font-weight:200;color:rgba(17,17,17,.26);
+  font-variant-numeric:tabular-nums;letter-spacing:.04em;
+}
+.project-name{font-size:17px;font-weight:700;color:#111111;letter-spacing:.01em}
+.project-meta{font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+
+/* 事项卡片网格 */
+.cards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:980px){
+  .topbar{padding:10px 18px;height:auto;flex-wrap:wrap}
+  .container{padding:18px 18px 56px}
+  .cards-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+}
+
+.item-card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+  position:relative;
+}
+.item-card:hover{
+  transform:translateY(-2px);border-color:rgba(17,17,17,.22);
+  box-shadow:var(--shadow);
+}
+.item-card.st-done{border-color:rgba(4,120,87,.22);background:#fcfefd}
+
+.card-head{padding:20px 20px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.card-title-area{min-width:0;flex:1}
+.card-tags{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:8px}
+.card-title{
+  font-size:16.5px;font-weight:700;color:#111111;cursor:pointer;
+  line-height:1.42;word-break:break-word;letter-spacing:.01em;transition:opacity .15s;
+}
+.card-title:hover{opacity:.68}
+.status-pill-lg{
+  font-size:12px;padding:4px 11px;border-radius:999px;font-weight:600;
+  flex-shrink:0;display:inline-flex;align-items:center;gap:6px;
+}
+.st-dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+
+.status-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.status-opt{
+  border:1px solid var(--line-2);background:#ffffff;border-radius:999px;padding:9px 6px;
+  font-weight:500;font-size:13px;color:var(--text-2);text-align:center;cursor:pointer;transition:all .16s;
+}
+.status-opt:hover{border-color:var(--line-strong);color:#111111}
+.status-opt.active[data-st="todo"]{background:#111111;border-color:#111111;color:#ffffff;font-weight:600}
+.status-opt.active[data-st="doing"]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue);font-weight:600}
+.status-opt.active[data-st="blocked"]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber);font-weight:600}
+.status-opt.active[data-st="done"]{background:var(--green-soft);border-color:var(--green);color:var(--green);font-weight:600}
+
+.card-body{padding:0 20px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+
+/* 现状/成果区（温润纸灰与淡米色层次） */
+.section-box{border-radius:10px;padding:12px 14px;font-size:13.5px}
+.box-done-state{background:var(--surface-2);border:1px solid var(--line)}
+.box-remain-state{background:#fdfaf2;border:1px solid #f2e4c2}
+.box-clean-done{
+  background:var(--green-soft);border:1px solid var(--green-border);
+  color:var(--green);font-weight:600;display:flex;align-items:center;gap:8px;padding:10px 14px;
+}
+.box-label{
+  font-size:11.5px;font-weight:600;letter-spacing:.05em;margin-bottom:6px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.box-done-state .box-label{color:var(--text-2)}
+.box-remain-state .box-label{color:var(--amber)}
+.box-text{color:var(--text-2);white-space:pre-wrap;word-break:break-word;line-height:1.6}
+.box-meta{font-size:11.5px;color:var(--muted);font-weight:400}
+
+.note-warn{
+  font-size:13px;color:var(--amber);background:var(--amber-soft);
+  border:1px solid var(--amber-border);padding:8px 12px;border-radius:8px;margin-bottom:10px;
+}
+.done-hint{
+  font-size:12.5px;color:var(--green);background:var(--green-soft);
+  border:1px solid var(--green-border);padding:9px 12px;border-radius:9px;margin-bottom:12px;
+}
+
+/* 卡片内未完成清单 */
+.card-checklist{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.chk-row{
+  display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--text-2);
+  cursor:pointer;padding:4px 6px;border-radius:7px;transition:background .14s;
+}
+.chk-row:hover{background:rgba(17,17,17,.04);color:#111111}
+.chk-row input[type=checkbox]{margin-top:3px;width:15px;height:15px;accent-color:#111111;cursor:pointer;flex-shrink:0}
+.chk-row.is-done span{text-decoration:line-through;color:var(--muted)}
+
+/* 缩略图与附件胶囊 */
+.thumb-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.thumb-img{
+  width:70px;height:52px;object-fit:cover;border-radius:6px;
+  border:1px solid var(--line-2);cursor:zoom-in;
+  transition:transform .18s,border-color .18s;background:#ffffff;
+}
+.thumb-img:hover{transform:scale(1.05);border-color:#111111}
+.file-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  background:#ffffff;border:1px solid var(--line-2);
+  font-size:12px;color:var(--text-2);max-width:220px;border-bottom:1px solid var(--line-2);
+}
+.file-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-chip:hover{border-color:#111111;color:#111111}
+.file-chip-del{border:none;background:transparent;color:var(--muted);padding:0 2px;font-size:13px;line-height:1}
+.file-chip-del:hover{color:var(--red)}
+
+/* 卡片底栏 */
+.card-foot{
+  padding:12px 20px;border-top:1px solid var(--line);
+  background:var(--surface-2);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.people-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.card-actions{display:flex;align-items:center;gap:8px}
+
+/* 标签 */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2.5px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-project{background:var(--surface-3);color:var(--text-2);border:1px solid var(--line)}
+.b-todo{background:var(--surface-3);color:#52525b;border:1px solid var(--line-2)}
+.b-doing{background:var(--blue-soft);color:var(--blue);border:1px solid var(--blue-border)}
+.b-blocked{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-border)}
+.b-done{background:var(--green-soft);color:var(--green);border:1px solid var(--green-border)}
+.b-urgent{background:var(--red-soft);color:var(--red);border:1px solid var(--red-border)}
+.b-high{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-border)}
+.b-boss{background:#111111;color:#ffffff;border:1px solid #111111}
+.b-manager{background:var(--purple-soft);color:var(--purple);border:1px solid var(--purple-border)}
+.b-worker{background:var(--surface-3);color:#52525b;border:1px solid var(--line)}
+
+/* 待完成清单视图 */
+.remain-panel{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px 22px;margin-bottom:18px;box-shadow:var(--shadow-sm);
+}
+.remain-item-row{padding:15px 0;border-bottom:1px solid var(--line)}
+.remain-item-row:last-child{border-bottom:none;padding-bottom:0}
+.remain-item-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.quick-add-row{display:flex;gap:8px;margin-top:10px}
+.quick-add-row input{flex:1;padding:7.5px 12px;font-size:13px}
+
+/* 表格（员工档案与审计） */
+.table-card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;
+}
+.table-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:13px 20px;text-align:left;border-bottom:1px solid var(--line);font-size:13.5px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.04em}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafaf8}
+
+/* 弹窗与抽屉 */
+.modal-mask{
+  position:fixed;inset:0;background:rgba(17,17,17,.36);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  z-index:100;display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-mask.show{display:flex}
+.modal{
+  background:#ffffff;border-radius:14px;width:100%;max-width:640px;max-height:90vh;
+  overflow-y:auto;box-shadow:var(--shadow-lg);padding:26px 28px;
+  border:1px solid var(--line);animation:popIn .18s cubic-bezier(.22,1,.36,1);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes drawerIn{from{transform:translateX(28px);opacity:.6}to{transform:translateX(0);opacity:1}}
+.modal-title{font-size:18px;font-weight:700;color:#111111;margin:0 0 20px;display:flex;align-items:center;justify-content:space-between;letter-spacing:.01em}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.form-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:12.5px;font-weight:600;color:var(--text-2);display:flex;align-items:center;justify-content:space-between;letter-spacing:.02em}
+.field-hint{font-size:11.5px;font-weight:400;color:var(--muted)}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* 粘贴/拖拽复合输入盒 */
+.paste-box{border:1px solid var(--line-2);border-radius:var(--radius-sm);background:#ffffff;transition:border-color .15s,box-shadow .15s}
+.paste-box:hover{border-color:var(--line-strong)}
+.paste-box:focus-within,.paste-box.drag-over{border-color:#111111;box-shadow:0 0 0 3px rgba(17,17,17,.07)}
+.paste-box textarea{width:100%;border:none;outline:none;padding:10px 12px;border-radius:var(--radius-sm);resize:vertical;min-height:78px;background:transparent;color:#111111}
+.paste-files{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px}
+.paste-files:empty{display:none}
+
+/* 上传区 */
+.upload-zone{
+  border:1px dashed var(--line-strong);border-radius:var(--radius-sm);padding:12px 14px;
+  background:var(--surface-2);display:flex;align-items:center;justify-content:space-between;
+  gap:10px;cursor:pointer;transition:all .16s;
+}
+.upload-zone:hover,.upload-zone.drag-over{border-color:#111111;background:var(--surface-3)}
+
+/* 右侧详情抽屉 */
+.drawer-mask{
+  position:fixed;inset:0;background:rgba(17,17,17,.30);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  z-index:90;display:none;justify-content:flex-end;
+}
+.drawer-mask.show{display:flex}
+.drawer{
+  width:100%;max-width:680px;background:var(--paper);height:100vh;overflow-y:auto;
+  border-left:1px solid var(--line-2);box-shadow:-20px 0 60px rgba(17,17,17,.14);
+  display:flex;flex-direction:column;animation:drawerIn .2s cubic-bezier(.22,1,.36,1);
+}
+.drawer-head{
+  position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+  padding:20px 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+}
+.drawer-body{padding:20px 24px 48px;display:flex;flex-direction:column;gap:16px}
+.drawer-sec{border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;background:#ffffff;box-shadow:var(--shadow-sm)}
+.drawer-sec.ann-sec{background:#fdfaf2;border-color:#f2e4c2}
+.drawer-sec-title{
+  font-size:13.5px;font-weight:700;color:#111111;margin:0 0 12px;
+  display:flex;align-items:center;justify-content:space-between;letter-spacing:.02em;
+}
+.timeline-item{padding:11px 13px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:8px}
+.timeline-item:last-child{margin-bottom:0}
+.ann-card{padding:11px 13px;border-radius:9px;background:#ffffff;border:1px solid #f2e4c2;margin-bottom:8px}
+
+/* 灯箱 */
+.lightbox{position:fixed;inset:0;background:rgba(17,17,17,.84);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.lightbox.show{display:flex}
+.lightbox img{max-width:92vw;max-height:90vh;border-radius:8px;box-shadow:0 24px 72px rgba(0,0,0,.45)}
+
+/* 登录页（亮色浅纸极简建筑风） */
+.auth-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:
+    radial-gradient(860px 460px at 50% 0%, rgba(90,119,143,.16), transparent 65%),
+    linear-gradient(180deg,#f7f7f5 0%,#efefec 100%);
+}
+.auth-card{
+  width:100%;max-width:430px;background:#ffffff;
+  border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow-lg);padding:34px 32px;
+}
+.auth-tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  background:var(--surface-3);padding:4px;border-radius:999px;
+  border:1px solid var(--line);margin:24px 0 22px;
+}
+.auth-tab{border:none;background:transparent;padding:8px;border-radius:999px;font-weight:500;color:var(--muted);transition:all .16s}
+.auth-tab.active{background:#111111;color:#ffffff;font-weight:600}
+
+/* 极简页脚 */
+.site-footer{
+  max-width:1400px;margin:0 auto;padding:20px 36px 36px;
+  border-top:1px solid var(--line);display:flex;align-items:center;
+  justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;
+}
+
+/* Toast & 空状态 */
+.toast{
+  position:fixed;right:26px;bottom:26px;z-index:300;
+  background:#111111;color:#ffffff;padding:10px 18px;border-radius:999px;
+  font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);display:none;
+}
+.toast.show{display:block;animation:popIn .16s ease}
+.empty-state{
+  background:#ffffff;border:1px dashed var(--line-2);
+  border-radius:var(--radius);padding:64px 24px;text-align:center;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.empty-icon{
+  width:48px;height:48px;border-radius:50%;background:var(--surface-3);
+  border:1px solid var(--line);color:#111111;
+  display:flex;align-items:center;justify-content:center;margin-bottom:4px;
+}
+</style>
+</head>
+<body>
+
+<!-- 登录页 -->
+<div id="authView" class="auth-wrap">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px;padding-bottom:18px;border-bottom:1px solid var(--line)">
+      <div class="doso-mark">
+        <span class="doso-word" style="font-size:21px">DOSO</span>
+        <span class="doso-subword" style="font-size:10px">robotics</span>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:14px;font-weight:700;color:var(--text);letter-spacing:.04em">DOSO Robotics</div>
+        <div style="font-size:11.5px;color:var(--muted);letter-spacing:.04em">事项进展看板</div>
+      </div>
+    </div>
+    <form id="loginForm" onsubmit="submitLogin(event)">
+      <div class="field">
+        <label>员工工号</label>
+        <input class="input" id="loginEmpNo" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label>登录密码</label>
+        <input class="input" id="loginPwd" type="password" required autocomplete="current-password">
+      </div>
+      <button class="btn-capsule-hero" type="submit"><span>进入看板</span><span class="btn-capsule-arrow">→</span></button>
+    </form>
+    <div style="margin-top:18px;text-align:center;font-size:12px;color:var(--muted)">账号由 Boss 统一录入分配</div>
+  </div>
+</div>
+
+<!-- 主应用 -->
+<div id="appView" style="display:none">
+  <header class="topbar">
+    <div class="brand">
+      <div class="doso-mark">
+        <span class="doso-word">DOSO</span>
+        <span class="doso-subword">robotics</span>
+      </div>
+      <span class="brand-divider"></span>
+      <div class="brand-text">
+        <span class="brand-title">事项进展看板</span>
+        <span class="brand-sub">DOSO WORKSPACE</span>
+      </div>
+    </div>
+    <nav class="nav-pills" id="mainNav">
+      <button class="nav-pill active" data-tab="overview" onclick="switchTab('overview')">事项总览</button>
+      <button class="nav-pill" data-tab="remaining" onclick="switchTab('remaining')">待完成清单 <span class="nav-badge" id="remainNavBadge">0</span></button>
+      <button class="nav-pill" data-tab="users" id="navUsers" style="display:none" onclick="switchTab('users')">员工档案</button>
+    </nav>
+    <div class="topbar-right">
+      <button class="btn btn-primary" id="btnNewItem" style="display:none" onclick="openItemModal()">+ 新增事项</button>
+      <button class="btn btn-sm" onclick="openNetModal()">局域网地址</button>
+      <div class="user-chip" onclick="openAccountModal()">
+        <span class="avatar" id="meAvatar">0</span>
+        <span id="meLabel" style="font-weight:700;font-size:13px"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. 事项总览 -->
+    <section id="sec-overview">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-wrap">
+            <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+            <input class="input" id="searchInput" placeholder="搜索事项名称、项目、进展或待办..." oninput="renderOverview()">
+          </div>
+          <select class="select" id="filterProject" onchange="renderOverview()">
+            <option value="">全部项目 / 板块</option>
+          </select>
+          <select class="select" id="filterPriority" onchange="renderOverview()">
+            <option value="">全部优先级</option>
+            <option value="urgent">紧急</option>
+            <option value="high">重要</option>
+            <option value="normal">普通</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <div class="view-toggle">
+            <button class="view-btn active" id="viewGrouped" onclick="setOverviewMode('grouped')">按项目分组</button>
+            <button class="view-btn" id="viewFlat" onclick="setOverviewMode('flat')">平铺卡片</button>
+          </div>
+        </div>
+      </div>
+      <div id="overviewList"></div>
+    </section>
+
+    <!-- 2. 待完成清单 -->
+    <section id="sec-remaining" style="display:none"></section>
+
+    <!-- 3. 员工档案 -->
+    <section id="sec-users" style="display:none"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="doso-mark">
+        <span class="doso-word" style="font-size:13px">DOSO</span>
+        <span class="doso-subword" style="font-size:7.5px">robotics</span>
+      </div>
+      <span>内部事项进展看板</span>
+    </div>
+    <span>© 2026 DOSO ROBOTICS</span>
+  </footer>
+</div>
+
+<!-- 新增 / 编辑事项弹窗 -->
+<div class="modal-mask" id="itemModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="itemModalTitle">新增事项</span>
+      <button class="btn btn-xs" onclick="closeModal('itemModal')">✕</button>
+    </div>
+    <form onsubmit="submitItemForm(event)">
+      <input type="hidden" id="editItemId">
+      <div class="form-grid">
+        <div class="field">
+          <label>事项名称</label>
+          <input class="input" id="fTitle" required>
+        </div>
+        <div class="field">
+          <label>所属项目 / 板块</label>
+          <input class="input" id="fProject" list="projectSuggestions">
+          <datalist id="projectSuggestions"></datalist>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>当前状态</label>
+          <select class="select" id="fStatus" onchange="syncItemStatusFields()">
+            <option value="todo">未开始</option>
+            <option value="doing" selected>推进中</option>
+            <option value="blocked">有卡点</option>
+            <option value="done">已完成</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>优先级</label>
+          <select class="select" id="fPriority">
+            <option value="normal">普通</option>
+            <option value="high">重要</option>
+            <option value="urgent">紧急</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>事项说明与目标 <span class="field-hint">支持 Ctrl+V 粘贴或拖拽图片/文件</span></label>
+        <div class="paste-box" id="boxContent">
+          <textarea id="fContent"></textarea>
+          <div class="paste-files" id="filesContent"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>当前进展 / 已做成什么样（选填）</label>
+        <textarea class="textarea" id="fCurrentSummary" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label>待办明细清单（每行一条，全部勾选自动变为已完成） <span class="field-hint">支持 Ctrl+V 粘贴或拖拽文件</span></label>
+        <div class="paste-box" id="boxChecklist">
+          <textarea id="fChecklist"></textarea>
+          <div class="paste-files" id="filesChecklist"></div>
+        </div>
+      </div>
+      <div class="field" id="fRemainingWrap">
+        <label>还有什么没做完 / 当前卡点（选填）</label>
+        <input class="input" id="fRemainingNote">
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>目标完成时间（选填）</label>
+          <input class="input" id="fDeadline" type="datetime-local">
+        </div>
+        <div class="field">
+          <label>附件 / 参考图</label>
+          <label class="upload-zone" id="itemUploadZone">
+            <span style="font-size:13px;color:var(--text-2)">点击选择或拖拽图片/文件</span>
+            <span class="btn btn-xs btn-soft" style="pointer-events:none">选择文件</span>
+            <input type="file" id="fGeneralFiles" multiple style="display:none" onchange="handleFileInput(this,'item','general')">
+          </label>
+        </div>
+      </div>
+      <div class="paste-files" id="filesGeneral" style="padding:0;margin-bottom:8px"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('itemModal')">取消</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveItem">保存事项</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 同步进展弹窗 -->
+<div class="modal-mask" id="updateModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-title">
+      <span id="updateModalTitle">同步进展</span>
+      <button class="btn btn-xs" onclick="closeModal('updateModal')">✕</button>
+    </div>
+    <form onsubmit="submitUpdateForm(event)">
+      <input type="hidden" id="uTaskId">
+      <input type="hidden" id="uStatus" value="doing">
+      <div class="field">
+        <label>当前状态</label>
+        <div class="status-selector" id="uStatusSelector">
+          <button type="button" class="status-opt" data-st="todo" onclick="pickUpdateStatus('todo')">未开始</button>
+          <button type="button" class="status-opt" data-st="doing" onclick="pickUpdateStatus('doing')">推进中</button>
+          <button type="button" class="status-opt" data-st="blocked" onclick="pickUpdateStatus('blocked')">有卡点</button>
+          <button type="button" class="status-opt" data-st="done" onclick="pickUpdateStatus('done')">已完成</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>现在做成什么样子了（进展与成果） <span class="field-hint">支持 Ctrl+V 粘贴截图或拖拽文件</span></label>
+        <div class="paste-box" id="boxUpdate">
+          <textarea id="uText" rows="4"></textarea>
+          <div class="paste-files" id="filesUpdate"></div>
+        </div>
+      </div>
+      <div class="field" id="uRemainingWrap">
+        <label>还有什么没有做完 / 卡点说明（选填）</label>
+        <input class="input" id="uRemaining">
+      </div>
+      <div id="uDoneHint" class="done-hint" style="display:none">
+        ✓ 选择「已完成」提交后，将自动勾选全部未完成子项并清空剩余卡点说明。
+      </div>
+      <div class="field">
+        <label>上传成果图片 / 文件</label>
+        <label class="upload-zone" id="updateUploadZone">
+          <span style="font-size:13px;color:var(--text-2)">点击选择或拖拽成果截图、视频、文档（单文件上限 20MB）</span>
+          <span class="btn btn-xs btn-soft" style="pointer-events:none">选择文件</span>
+          <input type="file" id="uFilesInput" multiple style="display:none" onchange="handleFileInput(this,'update','update')">
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('updateModal')">取消</button>
+        <button type="submit" class="btn btn-primary">提交同步</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 右侧详情抽屉 -->
+<div class="drawer-mask" id="detailDrawer" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer" id="detailDrawerContent"></div>
+</div>
+
+<!-- 员工录入 / 编辑弹窗 -->
+<div class="modal-mask" id="userModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-title">
+      <span id="userModalTitle">录入新员工</span>
+      <button class="btn btn-xs" onclick="closeModal('userModal')">✕</button>
+    </div>
+    <form onsubmit="submitUserForm(event)">
+      <input type="hidden" id="editEmpNo">
+      <div class="form-grid">
+        <div class="field">
+          <label>员工工号</label>
+          <input class="input" id="umEmpNo" placeholder="例如：002" required>
+        </div>
+        <div class="field">
+          <label>姓名</label>
+          <input class="input" id="umName" placeholder="真实姓名" required>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>技术方向 / 擅长</label>
+          <input class="input" id="umSkills" placeholder="例如：结构 / 算法 / 嵌入式">
+        </div>
+        <div class="field">
+          <label>联系方式</label>
+          <input class="input" id="umContact" placeholder="手机号或微信">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field" id="umRoleWrap">
+          <label>角色</label>
+          <select class="select" id="umRole">
+            <option value="worker">普通员工</option>
+            <option value="manager">管理层</option>
+          </select>
+        </div>
+        <div class="field" id="umPwdWrap">
+          <label>初始密码</label>
+          <input class="input" id="umPwd" value="123456">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('userModal')">取消</button>
+        <button type="submit" class="btn btn-primary">确认保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 批量录入员工弹窗 -->
+<div class="modal-mask" id="bulkUserModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title">
+      <span>批量录入员工</span>
+      <button class="btn btn-xs" onclick="closeModal('bulkUserModal')">✕</button>
+    </div>
+    <form onsubmit="submitBulkUsers(event)">
+      <div class="field">
+        <label>每行格式：工号, 姓名, 技术方向, 联系方式</label>
+        <textarea class="textarea" id="bulkText" rows="6" placeholder="002, 张三, 机械结构, 13800000001&#10;003, 李四, 嵌入式与图传, 13800000002" required></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('bulkUserModal')">取消</button>
+        <button type="submit" class="btn btn-primary">开始录入</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 账号设置弹窗 -->
+<div class="modal-mask" id="accountModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title">
+      <span>当前账号</span>
+      <button class="btn btn-xs" onclick="closeModal('accountModal')">✕</button>
+    </div>
+    <div id="accountSummary" style="margin-bottom:16px;padding:12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)"></div>
+    <form onsubmit="submitChangePwd(event)">
+      <div class="field">
+        <label>原密码</label>
+        <input class="input" id="oldPwd" type="password" required>
+      </div>
+      <div class="field">
+        <label>新密码（至少 4 位）</label>
+        <input class="input" id="newPwd" type="password" required>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between">
+        <button type="button" class="btn btn-danger" onclick="logout()">退出登录</button>
+        <button type="submit" class="btn btn-primary">修改密码</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 局域网访问弹窗 -->
+<div class="modal-mask" id="netModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-title">
+      <span>局域网访问地址</span>
+      <button class="btn btn-xs" onclick="closeModal('netModal')">✕</button>
+    </div>
+    <div id="netList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" onclick="closeModal('netModal')">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 大图灯箱 -->
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('show')">
+  <img id="lightboxImg" src="" alt="预览">
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// 清理旧持久化 token，改用会话级存储：新打开网址初始始终进入登录/注册界面
+localStorage.removeItem('qp_token');
+let token = sessionStorage.getItem('qp_token') || '';
+let me = null;
+let state = { users: [], tasks: [], events: [] };
+let activeTab = 'overview';
+let statusFilter = 'all';
+let overviewMode = 'grouped';
+let activeDrawerId = null;
+let es = null;
+
+// 弹窗内暂存附件与并发防重锁
+let draftItemAttachments = [];
+let draftUpdateAttachments = [];
+let uploadingCount = 0;
+let formBusy = false;
+
+const STATUS_META = {
+  todo: { label: '未开始', cls: 'b-todo' },
+  doing: { label: '推进中', cls: 'b-doing' },
+  blocked: { label: '有卡点', cls: 'b-blocked' },
+  done: { label: '已完成', cls: 'b-done' },
+  open: { label: '未开始', cls: 'b-todo' },
+  submitted: { label: '推进中', cls: 'b-doing' },
+  returned: { label: '推进中', cls: 'b-doing' },
+  approved: { label: '已完成', cls: 'b-done' },
+};
+const PRIO_META = {
+  urgent: { label: '紧急', cls: 'b-urgent' },
+  high: { label: '重要', cls: 'b-high' },
+  normal: { label: '普通', cls: '' },
+};
+const ROLE_META = {
+  boss: { label: 'Boss', cls: 'b-boss' },
+  manager: { label: '管理层', cls: 'b-manager' },
+  worker: { label: '普通员工', cls: 'b-worker' },
+};
+const ANN_LABELS = {
+  guidance: '方向建议',
+  risk: '风险提醒',
+  revision: '补充说明',
+  praise: '点赞鼓励',
+};
+
+function normStatus(s) {
+  if (s === 'open') return 'todo';
+  if (s === 'submitted' || s === 'returned') return 'doing';
+  if (s === 'approved') return 'done';
+  return STATUS_META[s] ? s : 'todo';
+}
+
+function esc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function fmtTime(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return iso;
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function fmtDateFull(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return iso;
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function toLocalInput(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function isImageAtt(a) {
+  if (!a) return false;
+  if ((a.type || '').startsWith('image/')) return true;
+  return /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(a.name || a.url || '');
+}
+
+function userByNo(empNo) {
+  return state.users.find(u => u.empNo === empNo) || null;
+}
+
+function userName(empNo) {
+  const u = userByNo(empNo);
+  return u ? u.name : empNo;
+}
+
+function hasPerm(p) {
+  return !!(me && Array.isArray(me.permissions) && me.permissions.includes(p));
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+async function api(url, opts = {}) {
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(url, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && url !== '/api/auth/login') {
+      clearSession();
+    }
+    throw new Error(data.error || '请求失败');
+  }
+  return data;
+}
+
+function clearSession() {
+  token = '';
+  me = null;
+  sessionStorage.removeItem('qp_token');
+  localStorage.removeItem('qp_token');
+  if (es) { es.close(); es = null; }
+  document.getElementById('appView').style.display = 'none';
+  document.getElementById('authView').style.display = 'flex';
+}
+
+async function submitLogin(e) {
+  e.preventDefault();
+  try {
+    const res = await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        empNo: document.getElementById('loginEmpNo').value.trim(),
+        password: document.getElementById('loginPwd').value,
+      }),
+    });
+    token = res.token;
+    me = res.user;
+    sessionStorage.setItem('qp_token', token);
+    await bootApp();
+    toast(`欢迎回来，${me.name}`);
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
+async function logout() {
+  try { await api('/api/auth/logout', { method: 'POST', body: '{}' }); } catch (_) {}
+  closeModal('accountModal');
+  clearSession();
+}
+
+async function bootApp() {
+  if (!token) { clearSession(); return; }
+  try {
+    const meRes = await api('/api/auth/me');
+    me = meRes.user;
+    state = await api('/api/state');
+  } catch (_) {
+    clearSession();
+    return;
+  }
+  document.getElementById('authView').style.display = 'none';
+  document.getElementById('appView').style.display = '';
+  syncHeader();
+  renderAll();
+  connectSSE();
+}
+
+function connectSSE() {
+  if (es) es.close();
+  es = new EventSource(`/api/events?token=${encodeURIComponent(token)}`);
+  es.addEventListener('revoked', () => {
+    clearSession();
+    toast('当前账号登录已失效，请重新登录');
+  });
+  es.onmessage = (ev) => {
+    try {
+      const next = JSON.parse(ev.data);
+      if (next && Array.isArray(next.tasks)) {
+        state = next;
+        const freshMe = state.users.find(u => u.empNo === me?.empNo);
+        if (!freshMe || freshMe.active === false) {
+          clearSession();
+          toast('账号已被停用或注销');
+          return;
+        }
+        me = freshMe;
+        if (activeTab === 'users' && !hasPerm('manage_users')) {
+          activeTab = 'overview';
+          document.querySelectorAll('#mainNav .nav-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === 'overview');
+          });
+          ['overview', 'remaining', 'users'].forEach(t => {
+            const sec = document.getElementById('sec-' + t);
+            if (sec) sec.style.display = t === 'overview' ? '' : 'none';
+          });
+        }
+        syncHeader();
+        renderAll();
+        if (activeDrawerId) renderDrawer(activeDrawerId);
+      }
+    } catch (_) {}
+  };
+}
+
+function syncHeader() {
+  if (!me) return;
+  document.getElementById('meAvatar').textContent = (me.name || me.empNo || '?').slice(0, 1);
+  document.getElementById('meLabel').textContent = `${me.name} · ${ROLE_META[me.role]?.label || ''}`;
+  document.getElementById('btnNewItem').style.display = hasPerm('publish') ? '' : 'none';
+  document.getElementById('navUsers').style.display = hasPerm('manage_users') ? '' : 'none';
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('#mainNav .nav-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  ['overview', 'remaining', 'users'].forEach(t => {
+    const sec = document.getElementById('sec-' + t);
+    if (sec) sec.style.display = t === tab ? '' : 'none';
+  });
+  renderAll();
+}
+
+function setOverviewMode(mode) {
+  overviewMode = mode;
+  document.getElementById('viewGrouped').classList.toggle('active', mode === 'grouped');
+  document.getElementById('viewFlat').classList.toggle('active', mode === 'flat');
+  renderOverview();
+}
+
+function renderAll() {
+  // 更新待完成角标（与待完成事项数严格同步）
+  const unfinishedTasks = state.tasks.filter(t => normStatus(t.status) !== 'done');
+  document.getElementById('remainNavBadge').textContent = unfinishedTasks.length;
+
+  syncProjectOptions();
+  if (activeTab === 'overview') renderOverview();
+  if (activeTab === 'remaining') renderRemaining();
+  if (activeTab === 'users') renderUsers();
+}
+
+function syncProjectOptions() {
+  const projects = [...new Set(state.tasks.map(t => t.project || '通用事项'))];
+  const sel = document.getElementById('filterProject');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">全部项目 / 板块</option>' + projects.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  if (projects.includes(prev)) sel.value = prev;
+  const dl = document.getElementById('projectSuggestions');
+  dl.innerHTML = projects.map(p => `<option value="${esc(p)}">`).join('');
+}
+
+function getLatestAttachments(task) {
+  const all = [];
+  const updates = task.updates || [];
+  for (let i = updates.length - 1; i >= 0; i--) {
+    for (const a of (updates[i].attachments || [])) all.push(a);
+  }
+  for (const a of (task.attachments || [])) all.push(a);
+  return all;
+}
+
+function renderStats() {
+  const tasks = state.tasks;
+  const total = tasks.length;
+  const doing = tasks.filter(t => normStatus(t.status) === 'doing').length;
+  const todo = tasks.filter(t => normStatus(t.status) === 'todo').length;
+  const blocked = tasks.filter(t => normStatus(t.status) === 'blocked').length;
+  const done = tasks.filter(t => normStatus(t.status) === 'done').length;
+
+  const STAT_ICONS = {
+    all: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    doing: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+    todo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    blocked: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    done: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  };
+
+  const cards = [
+    { key: 'all', label: '全部事项', num: total, sub: `已完成 ${done} 项`, cls: 'st-all' },
+    { key: 'doing', label: '推进中', num: doing, sub: '正在推进', cls: 'st-doing' },
+    { key: 'todo', label: '未开始', num: todo, sub: '待启动', cls: 'st-todo' },
+    { key: 'blocked', label: '有卡点', num: blocked, sub: '待协同处理', cls: 'st-blocked' },
+    { key: 'done', label: '已完成', num: done, sub: total ? `共 ${total} 项中的 ${done} 项` : '暂无事项', cls: 'st-done' },
+  ];
+  document.getElementById('statsGrid').innerHTML = cards.map(c => `
+    <div class="stat-card ${c.cls} ${statusFilter === c.key ? 'active' : ''}" onclick="setStatusFilter('${c.key}')">
+      <div class="stat-top">
+        <div class="stat-label">${c.label}</div>
+        <span class="stat-icon">${STAT_ICONS[c.key]}</span>
+      </div>
+      <div class="stat-num">${c.num}</div>
+      <div class="stat-sub">${c.sub}</div>
+    </div>
+  `).join('');
+}
+
+function setStatusFilter(key) {
+  statusFilter = key;
+  renderOverview();
+}
+
+function renderItemCard(t) {
+  const st = normStatus(t.status);
+  const stMeta = STATUS_META[st];
+  const prMeta = PRIO_META[t.priority] || PRIO_META.normal;
+  const updates = t.updates || [];
+  const latest = updates.length ? updates[updates.length - 1] : null;
+  const summaryText = (latest && latest.text) || t.currentSummary || t.content || '';
+  const summaryMeta = `更新于 ${fmtTime(latest ? latest.time : t.updatedAt)}`;
+
+  const atts = getLatestAttachments(t);
+  const imgs = atts.filter(isImageAtt).slice(0, 4);
+  const files = atts.filter(a => !isImageAtt(a)).slice(0, 3);
+
+  const cl = t.checklist || [];
+  const doneCl = cl.filter(c => c.done);
+  const todoCl = cl.filter(c => !c.done);
+  const remainNote = t.remainingNote || '';
+
+  return `
+  <article class="item-card prio-${esc(t.priority || 'normal')} st-${st}">
+    <div class="card-head">
+      <div class="card-title-area">
+        <div class="card-tags">
+          <span class="badge b-project">${esc(t.project || '通用事项')}</span>
+          ${prMeta.cls ? `<span class="badge ${prMeta.cls}">${prMeta.label}</span>` : ''}
+          ${t.deadlineAt ? `<span style="font-size:11.5px;color:var(--muted)">目标 ${fmtTime(t.deadlineAt)}</span>` : ''}
+        </div>
+        <div class="card-title" onclick="openDrawer('${t.id}')">${esc(t.title)}</div>
+      </div>
+      <span class="badge status-pill-lg ${stMeta.cls}"><span class="st-dot"></span>${stMeta.label}</span>
+    </div>
+
+    <div class="card-body">
+      <div class="section-box box-done-state">
+        <div class="box-label">
+          <span>目前进展</span>
+          <span class="box-meta">${esc(summaryMeta)}</span>
+        </div>
+        <div class="box-text">${summaryText ? esc(summaryText) : '<span style="color:var(--muted)">暂未填写进展说明</span>'}</div>
+        ${(imgs.length || files.length) ? `
+          <div class="thumb-row">
+            ${imgs.map(img => `<img class="thumb-img" src="${esc(img.url)}" alt="${esc(img.name)}" title="${esc(img.name)}" onclick="openLightbox('${esc(img.url)}')">`).join('')}
+            ${files.map(f => `<a class="file-chip" href="${esc(f.url)}" target="_blank" download="${esc(f.name)}">📎 <span>${esc(f.name)}</span></a>`).join('')}
+          </div>
+        ` : ''}
+      </div>
+
+      ${st === 'done' ? `
+        <div class="section-box box-clean-done">✓ 该事项已完成${cl.length ? `（全部 ${cl.length} 项待办已完成）` : ''}</div>
+      ` : `
+        <div class="section-box box-remain-state">
+          <div class="box-label">
+            <span>还差什么 / 可继续推进</span>
+            <span class="box-meta">${cl.length ? `已完成 ${doneCl.length} / ${cl.length} 项` : ''}</span>
+          </div>
+          ${remainNote ? `<div class="box-text" style="margin-bottom:${todoCl.length ? '6px' : '0'};font-weight:500;color:var(--amber)">${esc(remainNote)}</div>` : ''}
+          ${todoCl.length ? `
+            <div class="card-checklist">
+              ${todoCl.slice(0, 4).map(c => `
+                <label class="chk-row" onclick="event.stopPropagation()">
+                  <input type="checkbox" onchange="toggleChecklist('${t.id}','${c.id}',this.checked)">
+                  <span>${esc(c.text)}</span>
+                </label>
+              `).join('')}
+              ${todoCl.length > 4 ? `<div style="font-size:12px;color:var(--amber);padding-left:24px;cursor:pointer" onclick="openDrawer('${t.id}')">还有 ${todoCl.length - 4} 项待完成，查看全部 →</div>` : ''}
+            </div>
+          ` : (!remainNote ? `<div style="font-size:12.5px;color:var(--muted)">暂未拆分子项，可在详情页按需补充</div>` : '')}
+        </div>
+      `}
+    </div>
+
+    <div class="card-foot">
+      <div class="people-row">
+        <span>${st === 'done' ? '已收尾' : (todoCl.length ? `还差 ${todoCl.length} 条子项` : '推进中')}</span>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-sm btn-soft" onclick="openUpdateModal('${t.id}')">同步进展</button>
+        <button class="btn btn-sm" onclick="openDrawer('${t.id}')">详情</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderOverview() {
+  renderStats();
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const proj = document.getElementById('filterProject').value;
+  const prio = document.getElementById('filterPriority').value;
+
+  const list = state.tasks.filter(t => {
+    const st = normStatus(t.status);
+    if (statusFilter !== 'all' && st !== statusFilter) return false;
+    if (proj && (t.project || '通用事项') !== proj) return false;
+    if (prio && t.priority !== prio) return false;
+    if (q) {
+      const hay = [
+        t.title, t.project, t.content, t.currentSummary, t.remainingNote,
+        ...(t.checklist || []).map(c => c.text),
+        ...(t.updates || []).map(u => u.text),
+      ].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const container = document.getElementById('overviewList');
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+      <div style="font-size:16px;font-weight:800;color:var(--text)">暂无符合条件的事项</div>
+      <div style="font-size:13.5px">${hasPerm('publish') ? '点击右上角「+ 新增事项」，把当前需要做的事情整合进来。' : '等待管理层录入公司事项，或切换上方筛选条件查看。'}</div>
+    </div>`;
+    return;
+  }
+
+  if (overviewMode === 'flat') {
+    container.innerHTML = `<div class="cards-grid">${list.map(renderItemCard).join('')}</div>`;
+    return;
+  }
+
+  // 按项目分组
+  const groups = new Map();
+  for (const t of list) {
+    const p = t.project || '通用事项';
+    if (!groups.has(p)) groups.set(p, []);
+    groups.get(p).push(t);
+  }
+  let html = '';
+  let gIdx = 0;
+  for (const [pName, items] of groups.entries()) {
+    gIdx += 1;
+    const idxStr = String(gIdx).padStart(2, '0');
+    const doneCnt = items.filter(x => normStatus(x.status) === 'done').length;
+    const remainCnt = items.length - doneCnt;
+    html += `
+      <div class="project-group">
+        <div class="project-header">
+          <div class="project-title-wrap">
+            <span class="project-idx">${idxStr}</span>
+            <span class="project-name">${esc(pName)}</span>
+          </div>
+          <span class="project-meta">共 ${items.length} 项 · 已完成 ${doneCnt} · 待完成 ${remainCnt}</span>
+        </div>
+        <div class="cards-grid">${items.map(renderItemCard).join('')}</div>
+      </div>
+    `;
+  }
+  container.innerHTML = html;
+}
+
+function renderRemaining() {
+  const sec = document.getElementById('sec-remaining');
+  const pending = state.tasks.filter(t => normStatus(t.status) !== 'done');
+  const totalSubs = pending.reduce((s, t) => s + (t.checklist || []).filter(c => !c.done).length, 0);
+  const blockedCnt = pending.filter(t => normStatus(t.status) === 'blocked').length;
+
+  if (!pending.length) {
+    sec.innerHTML = `<div class="empty-state">
+      <div style="font-size:17px;font-weight:800;color:var(--green);margin-bottom:6px">太棒了，当前没有未完成事项</div>
+      <div>所有已录入的事项均已推进完成。</div>
+    </div>`;
+    return;
+  }
+
+  const groups = new Map();
+  for (const t of pending) {
+    const p = t.project || '通用事项';
+    if (!groups.has(p)) groups.set(p, []);
+    groups.get(p).push(t);
+  }
+
+  let html = `
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card st-doing"><div class="stat-label">待完成事项</div><div class="stat-num">${pending.length}</div><div class="stat-sub">按项目归类</div></div>
+      <div class="stat-card"><div class="stat-label">待办子项</div><div class="stat-num">${totalSubs}</div><div class="stat-sub">有空可顺手推进并勾选</div></div>
+      <div class="stat-card st-blocked"><div class="stat-label">当前卡点</div><div class="stat-num">${blockedCnt}</div><div class="stat-sub">需要协同配合</div></div>
+    </div>
+  `;
+
+  let rIdx = 0;
+  for (const [pName, items] of groups.entries()) {
+    rIdx += 1;
+    html += `
+      <div class="remain-panel">
+        <div class="project-header" style="margin-bottom:8px">
+          <div class="project-title-wrap">
+            <span class="project-idx">${String(rIdx).padStart(2, '0')}</span>
+            <span class="project-name">${esc(pName)}</span>
+          </div>
+          <span class="project-meta">${items.length} 个待完成事项</span>
+        </div>
+        ${items.map(t => {
+          const st = normStatus(t.status);
+          const stMeta = STATUS_META[st];
+          const allCl = t.checklist || [];
+          const todoCl = allCl.filter(c => !c.done);
+          const showCl = todoCl.length ? todoCl : allCl;
+          return `
+            <div class="remain-item-row">
+              <div class="remain-item-head">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span class="badge ${stMeta.cls}">${stMeta.label}</span>
+                  <strong style="font-size:15px;cursor:pointer;color:var(--text)" onclick="openDrawer('${t.id}')">${esc(t.title)}</strong>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-xs btn-soft" onclick="openUpdateModal('${t.id}')">同步进展</button>
+                  <button class="btn btn-xs" onclick="openDrawer('${t.id}')">详情</button>
+                </div>
+              </div>
+              ${t.remainingNote ? `<div class="note-warn"><strong>还差什么：</strong>${esc(t.remainingNote)}</div>` : ''}
+              ${showCl.length ? `
+                <div class="card-checklist">
+                  ${showCl.map(c => `
+                    <label class="chk-row ${c.done ? 'is-done' : ''}">
+                      <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleChecklist('${t.id}','${c.id}',this.checked)">
+                      <span>${esc(c.text)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              ` : `<div style="font-size:12.5px;color:var(--muted)">暂未拆分子项，可在下方直接补充</div>`}
+              <div class="quick-add-row">
+                <input class="input" id="qadd_${t.id}" placeholder="补充一条待办子项，回车添加..." onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddChecklist('${t.id}')}">
+                <button class="btn btn-sm" onclick="quickAddChecklist('${t.id}')">+ 补充</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+  sec.innerHTML = html;
+}
+
+function renderUsers() {
+  const sec = document.getElementById('sec-users');
+  const isBoss = me && me.role === 'boss';
+  sec.innerHTML = `
+    <div class="table-card">
+      <div class="table-head">
+        <div style="font-size:16px;font-weight:800">员工档案库（共 ${state.users.length} 人）</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="openModal('bulkUserModal')">批量录入员工</button>
+          <button class="btn btn-primary" onclick="openUserModal()">+ 录入新员工</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>工号</th><th>姓名</th><th>技术方向 / 擅长</th><th>联系方式</th><th>角色</th><th>状态</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.users.map(u => {
+              const rm = ROLE_META[u.role] || ROLE_META.worker;
+              const canManage = isBoss || u.role === 'worker';
+              const isSelfBoss = u.empNo === '001';
+              return `
+                <tr>
+                  <td><strong>${esc(u.empNo)}</strong></td>
+                  <td><strong>${esc(u.name)}</strong></td>
+                  <td>${esc(u.skills || '-')}</td>
+                  <td>${esc(u.contact || '-')}</td>
+                  <td><span class="badge ${rm.cls}">${rm.label}</span></td>
+                  <td>${u.active !== false ? '<span class="badge b-done">在职</span>' : '<span class="badge b-urgent">已停用</span>'}</td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      ${isBoss && !isSelfBoss ? (
+                        u.role === 'manager'
+                          ? `<button class="btn btn-xs" onclick="changeRole('${u.empNo}','worker')">取消管理层</button>`
+                          : `<button class="btn btn-xs btn-soft" onclick="changeRole('${u.empNo}','manager')">设为管理层</button>`
+                      ) : ''}
+                      ${canManage ? `<button class="btn btn-xs" onclick="openUserModal('${u.empNo}')">编辑</button>` : ''}
+                      ${canManage ? `<button class="btn btn-xs" onclick="resetUserPwd('${u.empNo}')">重置密码</button>` : ''}
+                      ${canManage && !isSelfBoss ? `<button class="btn btn-xs" onclick="toggleUserActive('${u.empNo}',${u.active === false})">${u.active === false ? '启用' : '停用'}</button>` : ''}
+                      ${canManage && !isSelfBoss ? `<button class="btn btn-xs btn-danger" onclick="deleteUser('${esc(u.empNo)}')">注销</button>` : ''}
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// --- 详情抽屉 ---
+function openDrawer(taskId) {
+  activeDrawerId = taskId;
+  renderDrawer(taskId);
+  document.getElementById('detailDrawer').classList.add('show');
+}
+function closeDrawer() {
+  activeDrawerId = null;
+  document.getElementById('detailDrawer').classList.remove('show');
+}
+
+function renderDrawer(taskId) {
+  const t = state.tasks.find(x => x.id === taskId);
+  if (!t) { closeDrawer(); return; }
+  // 保留用户正在抽屉中输入的草稿，避免 SSE 实时同步清空输入内容
+  const focusedId = document.activeElement?.id || '';
+  const draftState = {
+    drawerAddChk: document.getElementById('drawerAddChk')?.value || '',
+    annText: document.getElementById('annText')?.value || '',
+    annType: document.getElementById('annType')?.value || '',
+    commentInput: document.getElementById('commentInput')?.value || '',
+  };
+  const st = normStatus(t.status);
+  const stMeta = STATUS_META[st];
+  const canEdit = hasPerm('edit_task') || (hasPerm('edit_own_task') && t.publisherId === me.empNo);
+  const canDel = hasPerm('delete_task') || (hasPerm('delete_own_task') && t.publisherId === me.empNo);
+  const canAnnotate = hasPerm('annotate');
+  const cl = t.checklist || [];
+  const updates = (t.updates || []).slice().reverse();
+  const anns = t.annotations || [];
+  const comments = t.comments || [];
+
+  const renderAtts = (list) => {
+    if (!list || !list.length) return '';
+    const imgs = list.filter(isImageAtt);
+    const files = list.filter(a => !isImageAtt(a));
+    return `<div class="thumb-row">
+      ${imgs.map(i => `<img class="thumb-img" src="${esc(i.url)}" alt="${esc(i.name)}" onclick="openLightbox('${esc(i.url)}')">`).join('')}
+      ${files.map(f => `<a class="file-chip" href="${esc(f.url)}" target="_blank" download="${esc(f.name)}">📎 <span>${esc(f.name)}</span></a>`).join('')}
+    </div>`;
+  };
+
+  document.getElementById('detailDrawerContent').innerHTML = `
+    <div class="drawer-head">
+      <div>
+        <div class="card-tags">
+          <span class="badge b-project">${esc(t.project || '通用事项')}</span>
+          <span class="badge ${stMeta.cls}">${stMeta.label}</span>
+        </div>
+        <div style="font-size:18px;font-weight:800;line-height:1.35">${esc(t.title)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">
+          创建：${esc(userName(t.publisherId))} · 更新于 ${fmtDateFull(t.updatedAt)}
+          ${t.deadlineAt ? ` · 目标时间 ${fmtDateFull(t.deadlineAt)}` : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button class="btn btn-sm btn-primary" onclick="openUpdateModal('${t.id}')">同步进展</button>
+        ${canEdit ? `<button class="btn btn-sm" onclick="openItemModal('${t.id}')">编辑</button>` : ''}
+        ${canDel ? `<button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">删除</button>` : ''}
+        <button class="btn btn-sm" onclick="closeDrawer()">✕</button>
+      </div>
+    </div>
+
+    <div class="drawer-body">
+      ${t.content || (t.attachments && t.attachments.length) ? `
+        <div class="drawer-sec">
+          <div class="drawer-sec-title">事项说明与目标</div>
+          <div class="box-text">${t.content ? esc(t.content) : '<span style="color:var(--muted)">无文字说明</span>'}</div>
+          ${renderAtts(t.attachments)}
+        </div>
+      ` : ''}
+
+      <div class="drawer-sec">
+        <div class="drawer-sec-title">
+          <span>待办明细清单（已完成 ${cl.filter(c => c.done).length} / ${cl.length}）</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:500">全部勾选自动变为已完成</span>
+        </div>
+        ${t.remainingNote ? `<div class="note-warn"><strong>剩余说明 / 卡点：</strong>${esc(t.remainingNote)}</div>` : ''}
+        <div class="card-checklist">
+          ${cl.length ? cl.map(c => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <label class="chk-row ${c.done ? 'is-done' : ''}" style="flex:1">
+                <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleChecklist('${t.id}','${c.id}',this.checked)">
+                <span>${esc(c.text)}</span>
+              </label>
+              <button class="file-chip-del" title="删除子项" onclick="deleteChecklistItem('${t.id}','${c.id}')">✕</button>
+            </div>
+          `).join('') : '<div style="font-size:13px;color:var(--muted)">暂无明细子项</div>'}
+        </div>
+        <div class="quick-add-row">
+          <input class="input" id="drawerAddChk" placeholder="补充一条未完成子项，回车添加..." onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddChecklist('${t.id}','drawerAddChk')}">
+          <button class="btn btn-sm" onclick="quickAddChecklist('${t.id}','drawerAddChk')">+ 添加</button>
+        </div>
+      </div>
+
+      ${(anns.length || canAnnotate) ? `
+        <div class="drawer-sec ann-sec">
+          <div class="drawer-sec-title" style="color:var(--amber)">补充提醒与建议</div>
+          ${anns.map(a => `
+            <div class="ann-card">
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--amber);margin-bottom:4px">
+                <strong>${esc(userName(a.empNo))} · ${ANN_LABELS[a.type] || '建议'}</strong>
+                <span>${fmtTime(a.time)}</span>
+              </div>
+              <div class="box-text">${esc(a.text)}</div>
+            </div>
+          `).join('')}
+          ${canAnnotate ? `
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <select class="select" id="annType" style="width:115px">
+                <option value="guidance">方向建议</option>
+                <option value="risk">风险提醒</option>
+                <option value="revision">补充说明</option>
+                <option value="praise">点赞鼓励</option>
+              </select>
+              <input class="input" id="annText" style="flex:1" placeholder="输入建议或提醒..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitAnnotation('${t.id}')}">
+              <button class="btn btn-sm btn-primary" onclick="submitAnnotation('${t.id}')">发布</button>
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+
+      <div class="drawer-sec">
+        <div class="drawer-sec-title">
+          <span>进展与成果记录（${updates.length}）</span>
+          <button class="btn btn-xs btn-soft" onclick="openUpdateModal('${t.id}')">+ 同步进展</button>
+        </div>
+        ${updates.length ? updates.map(u => {
+          const uSt = u.status ? STATUS_META[normStatus(u.status)] : null;
+          return `
+          <div class="timeline-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:5px">
+              <span style="display:inline-flex;align-items:center;gap:6px"><strong style="color:var(--text)">${esc(userName(u.empNo))}</strong>${uSt ? `<span class="badge ${uSt.cls}">${uSt.label}</span>` : ''}</span>
+              <span>${fmtDateFull(u.time)}</span>
+            </div>
+            ${u.text ? `<div class="box-text">${esc(u.text)}</div>` : ''}
+            ${u.remainingNote ? `<div style="font-size:12.5px;color:var(--amber);margin-top:4px">未完成/卡点：${esc(u.remainingNote)}</div>` : ''}
+            ${renderAtts(u.attachments)}
+          </div>`;
+        }).join('') : '<div style="font-size:13px;color:var(--muted)">暂无进展记录，点击右上角「同步进展」记录当前成果</div>'}
+      </div>
+
+      <div class="drawer-sec">
+        <div class="drawer-sec-title">协作讨论（${comments.length}）</div>
+        ${comments.map(c => `
+          <div class="timeline-item">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:3px">
+              <strong style="color:var(--text)">${esc(userName(c.empNo))}</strong>
+              <span>${fmtTime(c.time)}</span>
+            </div>
+            <div class="box-text">${esc(c.text)}</div>
+          </div>
+        `).join('')}
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input class="input" id="commentInput" style="flex:1" placeholder="发表补充说明或讨论..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitComment('${t.id}')}">
+          <button class="btn btn-sm btn-primary" onclick="submitComment('${t.id}')">发送</button>
+        </div>
+      </div>
+    </div>
+  `;
+  // 恢复抽屉草稿与焦点
+  if (draftState.drawerAddChk && document.getElementById('drawerAddChk')) document.getElementById('drawerAddChk').value = draftState.drawerAddChk;
+  if (draftState.annText && document.getElementById('annText')) document.getElementById('annText').value = draftState.annText;
+  if (draftState.annType && document.getElementById('annType')) document.getElementById('annType').value = draftState.annType;
+  if (draftState.commentInput && document.getElementById('commentInput')) document.getElementById('commentInput').value = draftState.commentInput;
+  if (focusedId && ['drawerAddChk', 'annText', 'commentInput'].includes(focusedId)) {
+    const el = document.getElementById(focusedId);
+    if (el) { el.focus(); el.setSelectionRange?.(el.value.length, el.value.length); }
+  }
+}
+
+function syncItemStatusFields() {
+  const isDone = document.getElementById('fStatus').value === 'done';
+  const wrap = document.getElementById('fRemainingWrap');
+  if (wrap) wrap.style.display = isDone ? 'none' : '';
+}
+
+// --- 事项增删改与清单操作 ---
+function openItemModal(taskId = '') {
+  const isEdit = !!taskId;
+  const t = isEdit ? state.tasks.find(x => x.id === taskId) : null;
+  document.getElementById('itemModalTitle').textContent = isEdit ? '编辑事项' : '新增事项';
+  document.getElementById('editItemId').value = taskId;
+  document.getElementById('fTitle').value = t ? t.title : '';
+  document.getElementById('fProject').value = t ? (t.project || '') : '';
+  document.getElementById('fStatus').value = t ? normStatus(t.status) : 'doing';
+  document.getElementById('fPriority').value = t ? (t.priority || 'normal') : 'normal';
+  document.getElementById('fContent').value = t ? (t.content || '') : '';
+  document.getElementById('fCurrentSummary').value = t ? (t.currentSummary || '') : '';
+  document.getElementById('fChecklist').value = t ? (t.checklist || []).map(c => c.text).join('\n') : '';
+  document.getElementById('fRemainingNote').value = t ? (t.remainingNote || '') : '';
+  document.getElementById('fDeadline').value = t ? toLocalInput(t.deadlineAt) : '';
+  syncItemStatusFields();
+  draftItemAttachments = t ? JSON.parse(JSON.stringify(t.attachments || [])) : [];
+  renderDraftFiles('item');
+  openModal('itemModal');
+}
+
+async function submitItemForm(e) {
+  e.preventDefault();
+  if (uploadingCount > 0) { toast('附件正在上传中，请稍候...'); return; }
+  if (formBusy) return;
+  formBusy = true;
+  const editId = document.getElementById('editItemId').value;
+  const oldTask = editId ? state.tasks.find(x => x.id === editId) : null;
+  // 按队列匹配同名子项，避免重名子项状态被覆盖
+  const oldClQueues = new Map();
+  for (const c of (oldTask?.checklist || [])) {
+    if (!oldClQueues.has(c.text)) oldClQueues.set(c.text, []);
+    oldClQueues.get(c.text).push(c);
+  }
+  const checklist = document.getElementById('fChecklist').value
+    .split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+    .map(txt => {
+      const q = oldClQueues.get(txt);
+      return (q && q.length) ? q.shift() : { text: txt, done: false };
+    });
+
+  const dlVal = document.getElementById('fDeadline').value;
+  const stVal = document.getElementById('fStatus').value;
+  const payload = {
+    title: document.getElementById('fTitle').value.trim(),
+    project: document.getElementById('fProject').value.trim() || '通用事项',
+    status: stVal,
+    priority: document.getElementById('fPriority').value,
+    content: document.getElementById('fContent').value.trim(),
+    currentSummary: document.getElementById('fCurrentSummary').value.trim(),
+    remainingNote: stVal === 'done' ? '' : document.getElementById('fRemainingNote').value.trim(),
+    checklist,
+    deadlineAt: dlVal ? new Date(dlVal).toISOString() : '',
+    attachments: draftItemAttachments,
+  };
+  try {
+    if (editId) {
+      await api(`/api/tasks/${editId}/edit`, { method: 'POST', body: JSON.stringify(payload) });
+      toast('事项已更新');
+    } else {
+      await api('/api/tasks', { method: 'POST', body: JSON.stringify(payload) });
+      toast('已新增事项');
+    }
+    closeModal('itemModal');
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    formBusy = false;
+  }
+}
+
+async function deleteTask(taskId) {
+  if (!confirm('确定删除该事项吗？删除后不可恢复。')) return;
+  try {
+    await api(`/api/tasks/${taskId}/delete`, { method: 'POST', body: '{}' });
+    closeDrawer();
+    toast('已删除事项');
+  } catch (err) { toast(err.message); }
+}
+
+async function toggleChecklist(taskId, itemId, done) {
+  try {
+    await api(`/api/tasks/${taskId}/checklist`, { method: 'POST', body: JSON.stringify({ itemId, done }) });
+  } catch (err) { toast(err.message); }
+}
+
+async function quickAddChecklist(taskId, inputId) {
+  const el = document.getElementById(inputId || `qadd_${taskId}`);
+  const text = (el?.value || '').trim();
+  if (!text) return;
+  try {
+    await api(`/api/tasks/${taskId}/checklist-add`, { method: 'POST', body: JSON.stringify({ text }) });
+    el.value = '';
+    toast('已补充未完成项');
+  } catch (err) { toast(err.message); }
+}
+
+async function deleteChecklistItem(taskId, itemId) {
+  try {
+    await api(`/api/tasks/${taskId}/checklist-delete`, { method: 'POST', body: JSON.stringify({ itemId }) });
+  } catch (err) { toast(err.message); }
+}
+
+// --- 同步进展 ---
+function openUpdateModal(taskId) {
+  const t = state.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  document.getElementById('uTaskId').value = taskId;
+  document.getElementById('updateModalTitle').textContent = `同步进展 · ${t.title}`;
+  const st = normStatus(t.status);
+  pickUpdateStatus(st);
+  document.getElementById('uText').value = '';
+  document.getElementById('uRemaining').value = t.remainingNote || '';
+  draftUpdateAttachments = [];
+  renderDraftFiles('update');
+  openModal('updateModal');
+}
+
+function pickUpdateStatus(st) {
+  document.getElementById('uStatus').value = st;
+  document.querySelectorAll('#uStatusSelector .status-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.st === st);
+  });
+  const isDone = st === 'done';
+  document.getElementById('uRemainingWrap').style.display = isDone ? 'none' : '';
+  document.getElementById('uDoneHint').style.display = isDone ? '' : 'none';
+}
+
+async function submitUpdateForm(e) {
+  e.preventDefault();
+  if (uploadingCount > 0) { toast('附件正在上传中，请稍候...'); return; }
+  if (formBusy) return;
+  formBusy = true;
+  const taskId = document.getElementById('uTaskId').value;
+  const st = document.getElementById('uStatus').value;
+  try {
+    await api(`/api/tasks/${taskId}/update`, {
+      method: 'POST',
+      body: JSON.stringify({
+        status: st,
+        text: document.getElementById('uText').value.trim(),
+        remainingNote: st === 'done' ? '' : document.getElementById('uRemaining').value.trim(),
+        attachments: draftUpdateAttachments,
+      }),
+    });
+    closeModal('updateModal');
+    toast('进展已同步给全员');
+  } catch (err) { toast(err.message); }
+  finally { formBusy = false; }
+}
+
+async function submitAnnotation(taskId) {
+  const el = document.getElementById('annText');
+  const text = (el?.value || '').trim();
+  const type = document.getElementById('annType').value;
+  if (!text) return;
+  try {
+    await api(`/api/tasks/${taskId}/annotate`, { method: 'POST', body: JSON.stringify({ text, type }) });
+    if (el) el.value = '';
+    toast('已发布');
+  } catch (err) { toast(err.message); }
+}
+
+async function submitComment(taskId) {
+  const el = document.getElementById('commentInput');
+  const text = (el.value || '').trim();
+  if (!text) return;
+  try {
+    await api(`/api/tasks/${taskId}/comment`, { method: 'POST', body: JSON.stringify({ text }) });
+    el.value = '';
+  } catch (err) { toast(err.message); }
+}
+
+// --- 附件上传 / 粘贴 / 拖拽 ---
+async function uploadFilesToServer(fileList, target, section) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  for (const file of files) {
+    if (file.size > 20 * 1024 * 1024) {
+      toast(`${file.name} 超过 20MB 限制`);
+      continue;
+    }
+    uploadingCount += 1;
+    toast(`正在上传 ${file.name || '图片'}...`);
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('读取文件失败'));
+        r.readAsDataURL(file);
+      });
+      const res = await api('/api/uploads', {
+        method: 'POST',
+        body: JSON.stringify({ name: file.name || `粘贴图片_${Date.now()}.png`, type: file.type, data: dataUrl }),
+      });
+      res.section = section;
+      if (target === 'item') draftItemAttachments.push(res);
+      else draftUpdateAttachments.push(res);
+      renderDraftFiles(target);
+      toast(`已添加 ${res.name}`);
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      uploadingCount = Math.max(0, uploadingCount - 1);
+    }
+  }
+}
+
+function handleFileInput(input, target, section) {
+  uploadFilesToServer(input.files, target, section);
+  input.value = '';
+}
+
+function renderDraftFiles(target) {
+  const chipHtml = (a, idx) => `
+    <span class="file-chip">
+      ${isImageAtt(a) ? `<img src="${esc(a.url)}" style="width:20px;height:20px;object-fit:cover;border-radius:4px;cursor:zoom-in" onclick="openLightbox('${esc(a.url)}')">` : '📎'}
+      <span title="${esc(a.name)}">${esc(a.name)}</span>
+      <button type="button" class="file-chip-del" onclick="removeDraftFile('${target}',${idx})">✕</button>
+    </span>`;
+  if (target === 'item') {
+    const bySec = (sec) => draftItemAttachments.map((a, i) => ({ a, i })).filter(x => (x.a.section || 'general') === sec);
+    document.getElementById('filesContent').innerHTML = bySec('content').map(x => chipHtml(x.a, x.i)).join('');
+    document.getElementById('filesChecklist').innerHTML = bySec('checklist').map(x => chipHtml(x.a, x.i)).join('');
+    document.getElementById('filesGeneral').innerHTML = bySec('general').map(x => chipHtml(x.a, x.i)).join('');
+  } else {
+    document.getElementById('filesUpdate').innerHTML = draftUpdateAttachments.map((a, i) => chipHtml(a, i)).join('');
+  }
+}
+
+function removeDraftFile(target, idx) {
+  if (target === 'item') draftItemAttachments.splice(idx, 1);
+  else draftUpdateAttachments.splice(idx, 1);
+  renderDraftFiles(target);
+}
+
+function bindPasteAndDrop(boxId, target, section) {
+  const el = document.getElementById(boxId);
+  if (!el) return;
+  el.addEventListener('paste', (e) => {
+    const items = e.clipboardData?.items || [];
+    const files = [];
+    for (const it of items) {
+      if (it.kind === 'file') {
+        const f = it.getAsFile();
+        if (f) files.push(f);
+      }
+    }
+    if (files.length) {
+      e.preventDefault();
+      uploadFilesToServer(files, target, section);
+    }
+  });
+  el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('drag-over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+  el.addEventListener('drop', (e) => {
+    e.preventDefault();
+    el.classList.remove('drag-over');
+    if (e.dataTransfer?.files?.length) uploadFilesToServer(e.dataTransfer.files, target, section);
+  });
+}
+
+// --- 员工管理 ---
+function openUserModal(empNo = '') {
+  const u = empNo ? userByNo(empNo) : null;
+  document.getElementById('userModalTitle').textContent = u ? '编辑员工档案' : '录入新员工';
+  document.getElementById('editEmpNo').value = empNo;
+  document.getElementById('umEmpNo').value = u ? u.empNo : '';
+  document.getElementById('umEmpNo').disabled = !!u;
+  document.getElementById('umName').value = u ? u.name : '';
+  document.getElementById('umSkills').value = u ? (u.skills || '') : '';
+  document.getElementById('umContact').value = u ? (u.contact || '') : '';
+  document.getElementById('umRole').value = u ? (u.role === 'manager' ? 'manager' : 'worker') : 'worker';
+  document.getElementById('umRoleWrap').style.display = (me.role === 'boss' && empNo !== '001') ? '' : 'none';
+  document.getElementById('umPwdWrap').style.display = u ? 'none' : '';
+  openModal('userModal');
+}
+
+async function submitUserForm(e) {
+  e.preventDefault();
+  const editNo = document.getElementById('editEmpNo').value;
+  try {
+    if (editNo) {
+      const body = {
+        name: document.getElementById('umName').value.trim(),
+        skills: document.getElementById('umSkills').value.trim(),
+        contact: document.getElementById('umContact').value.trim(),
+      };
+      if (me.role === 'boss' && editNo !== '001') body.role = document.getElementById('umRole').value;
+      await api(`/api/users/${encodeURIComponent(editNo)}/update`, { method: 'POST', body: JSON.stringify(body) });
+      toast('员工档案已更新');
+    } else {
+      await api('/api/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          empNo: document.getElementById('umEmpNo').value.trim(),
+          name: document.getElementById('umName').value.trim(),
+          skills: document.getElementById('umSkills').value.trim(),
+          contact: document.getElementById('umContact').value.trim(),
+          role: me.role === 'boss' ? document.getElementById('umRole').value : 'worker',
+          password: document.getElementById('umPwd').value || '123456',
+        }),
+      });
+      toast('已录入新员工');
+    }
+    closeModal('userModal');
+  } catch (err) { toast(err.message); }
+}
+
+async function submitBulkUsers(e) {
+  e.preventDefault();
+  const lines = document.getElementById('bulkText').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const users = lines.map(line => {
+    const parts = line.split(/[,，\t]/).map(s => s.trim());
+    return { empNo: parts[0] || '', name: parts[1] || '', skills: parts[2] || '', contact: parts[3] || '' };
+  });
+  try {
+    const res = await api('/api/users/batch', { method: 'POST', body: JSON.stringify({ users }) });
+    closeModal('bulkUserModal');
+    document.getElementById('bulkText').value = '';
+    toast(`已录入 ${res.created.length} 人` + (res.skipped.length ? `，跳过 ${res.skipped.length} 条` : ''));
+  } catch (err) { toast(err.message); }
+}
+
+async function changeRole(empNo, role) {
+  try {
+    await api(`/api/users/${encodeURIComponent(empNo)}/role`, { method: 'POST', body: JSON.stringify({ role }) });
+    toast(role === 'manager' ? '已设为管理层' : '已恢复为普通员工');
+  } catch (err) { toast(err.message); }
+}
+
+async function resetUserPwd(empNo) {
+  if (!confirm(`确定将工号 ${empNo} 的密码重置为 123456 吗？`)) return;
+  try {
+    await api(`/api/users/${encodeURIComponent(empNo)}/reset-password`, { method: 'POST', body: JSON.stringify({ password: '123456' }) });
+    toast('密码已重置为 123456');
+  } catch (err) { toast(err.message); }
+}
+
+async function toggleUserActive(empNo, active) {
+  const u = userByNo(empNo);
+  if (!u) return;
+  try {
+    await api(`/api/users/${encodeURIComponent(empNo)}/update`, { method: 'POST', body: JSON.stringify({ name: u.name, active }) });
+    toast(active ? '已启用账号' : '已停用账号');
+  } catch (err) { toast(err.message); }
+}
+
+async function deleteUser(empNo) {
+  const u = userByNo(empNo);
+  const name = u ? u.name : empNo;
+  if (!confirm(`确定彻底注销员工 ${empNo}（${name}）的账户吗？此操作不可撤销。`)) return;
+  try {
+    await api(`/api/users/${encodeURIComponent(empNo)}/delete`, { method: 'POST', body: '{}' });
+    toast(`已注销 ${name}`);
+  } catch (err) { toast(err.message); }
+}
+
+// --- 账号与局域网 ---
+function openAccountModal() {
+  if (!me) return;
+  const rm = ROLE_META[me.role] || ROLE_META.worker;
+  document.getElementById('accountSummary').innerHTML = `
+    <div style="font-weight:800;font-size:15px">${esc(me.name)}（工号 ${esc(me.empNo)}）</div>
+    <div style="margin-top:4px"><span class="badge ${rm.cls}">${rm.label}</span></div>
+  `;
+  document.getElementById('oldPwd').value = '';
+  document.getElementById('newPwd').value = '';
+  openModal('accountModal');
+}
+
+async function submitChangePwd(e) {
+  e.preventDefault();
+  try {
+    await api('/api/auth/password', {
+      method: 'POST',
+      body: JSON.stringify({
+        oldPassword: document.getElementById('oldPwd').value,
+        newPassword: document.getElementById('newPwd').value,
+      }),
+    });
+    closeModal('accountModal');
+    toast('密码修改成功');
+  } catch (err) { toast(err.message); }
+}
+
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => toast('已复制链接')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('已复制链接'); }
+  catch (_) { toast('复制失败，请手动复制'); }
+  document.body.removeChild(ta);
+}
+
+async function openNetModal() {
+  openModal('netModal');
+  try {
+    const list = await api('/api/network');
+    document.getElementById('netList').innerHTML = list.map(n => `
+      <div style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:700">${esc(n.url)}</div>
+          <div style="font-size:12px;color:var(--muted)">${esc(n.name)}${n.selected ? ' · 推荐局域网地址' : ''}</div>
+        </div>
+        <button class="btn btn-xs btn-soft" data-copy="${esc(n.url)}" onclick="copyText(this.dataset.copy)">复制</button>
+      </div>
+    `).join('');
+  } catch (_) {}
+}
+
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function openLightbox(url) {
+  document.getElementById('lightboxImg').src = url;
+  document.getElementById('lightbox').classList.add('show');
+}
+
+// 点击遮罩关闭弹窗 & Esc 快捷关闭
+document.querySelectorAll('.modal-mask').forEach(mask => {
+  mask.addEventListener('click', (e) => {
+    if (e.target === mask) mask.classList.remove('show');
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const lb = document.getElementById('lightbox');
+  if (lb.classList.contains('show')) { lb.classList.remove('show'); return; }
+  const openMasks = Array.from(document.querySelectorAll('.modal-mask.show'));
+  if (openMasks.length) { openMasks[openMasks.length - 1].classList.remove('show'); return; }
+  if (activeDrawerId) closeDrawer();
+});
+
+// 初始化绑定粘贴/拖拽
+bindPasteAndDrop('boxContent', 'item', 'content');
+bindPasteAndDrop('boxChecklist', 'item', 'checklist');
+bindPasteAndDrop('itemUploadZone', 'item', 'general');
+bindPasteAndDrop('boxUpdate', 'update', 'update');
+bindPasteAndDrop('updateUploadZone', 'update', 'update');
+
+bootApp();
 </script>
-
-
-
-</body></html>
-
-
-
-
-
-
-
-
+</body>
+</html>
