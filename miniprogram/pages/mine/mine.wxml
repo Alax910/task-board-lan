@@ -1,0 +1,111 @@
+<view class="container">
+  <!-- 当前用户信息卡片 -->
+  <view class="card profile-card" wx:if="{{user}}">
+    <view class="row-between" style="gap: 16rpx;">
+      <view class="flex-1">
+        <view class="row" style="gap: 12rpx;">
+          <text class="text-xl">{{user.name}}</text>
+          <text class="badge {{roleCls}}">{{roleLabel}}</text>
+        </view>
+        <view class="text-sm muted" style="margin-top: 8rpx;">
+          工号：{{user.empNo}} {{user.department ? '· ' + user.department : ''}}
+        </view>
+      </view>
+      <view class="row" style="gap: 12rpx; flex-shrink: 0;">
+        <button class="btn-outline btn-sm" bindtap="toggleProfileBox">改资料</button>
+        <button class="btn-outline btn-sm" bindtap="togglePwdBox">改密码</button>
+      </view>
+    </view>
+
+    <!-- 修改个人资料面板 -->
+    <view wx:if="{{showProfileBox}}" class="sub-panel">
+      <input class="input-box" placeholder="姓名" value="{{editName}}" bindinput="onInput" data-key="editName" />
+      <input class="input-box" style="margin-top: 14rpx;" placeholder="部门（选填）" value="{{editDept}}" bindinput="onInput" data-key="editDept" />
+      <button class="btn-primary btn-sm" style="margin-top: 16rpx;" bindtap="onSaveProfile">保存资料</button>
+    </view>
+
+    <!-- 修改密码面板 -->
+    <view wx:if="{{showPwdBox}}" class="sub-panel">
+      <input class="input-box" password="{{true}}" placeholder="原密码" value="{{oldPwd}}" bindinput="onInput" data-key="oldPwd" />
+      <input class="input-box" style="margin-top: 14rpx;" password="{{true}}" placeholder="新密码（至少 4 位）" value="{{newPwd}}" bindinput="onInput" data-key="newPwd" />
+      <button class="btn-primary btn-sm" style="margin-top: 16rpx;" bindtap="onChangePassword">确认修改密码</button>
+    </view>
+  </view>
+
+  <!-- 微信实时消息推送状态卡片 -->
+  <view class="card">
+    <view class="row-between" style="gap: 16rpx;">
+      <view class="flex-1">
+        <view class="text-md font-bold">个人微信实时消息推送</view>
+        <view class="text-xs muted" style="margin-top: 6rpx;">
+          {{wecom.enabled ? '已连通企业微信插件，任务变更自动弹窗提醒' : '暂未配置企业微信环境变量（见部署指引）'}}
+        </view>
+      </view>
+      <text class="badge {{wecom.enabled ? 'badge-done' : 'badge-todo'}}">
+        {{wecom.enabled ? '已启用' : '未配置'}}
+      </text>
+    </view>
+    <view wx:if="{{isBoss && wecom.enabled}}" style="margin-top: 18rpx;">
+      <button class="btn-outline btn-sm btn-block" loading="{{testingPush}}" bindtap="onTestWecomPush">
+        给我的微信发一条测试弹窗
+      </button>
+    </view>
+  </view>
+
+  <!-- Boss 专属：员工档案管理 -->
+  <view class="card" wx:if="{{isBoss}}">
+    <view class="row-between" style="margin-bottom: 18rpx;">
+      <text class="text-md font-bold">团队成员档案（{{users.length}}）</text>
+      <text class="link-btn" bindtap="toggleAddUser">{{showAddUser ? '收起' : '+ 录入员工'}}</text>
+    </view>
+
+    <view wx:if="{{showAddUser}}" class="sub-panel" style="margin-bottom: 20rpx;">
+      <view class="row" style="gap: 12rpx;">
+        <input class="input-box flex-1" placeholder="工号（如 002）" value="{{newUserEmpNo}}" bindinput="onInput" data-key="newUserEmpNo" />
+        <input class="input-box flex-1" placeholder="姓名" value="{{newUserName}}" bindinput="onInput" data-key="newUserName" />
+      </view>
+      <view class="row" style="gap: 12rpx; margin-top: 12rpx;">
+        <input class="input-box flex-1" placeholder="部门（选填）" value="{{newUserDept}}" bindinput="onInput" data-key="newUserDept" />
+        <input class="input-box flex-1" placeholder="初始密码（默认123456）" value="{{newUserPwd}}" bindinput="onInput" data-key="newUserPwd" />
+      </view>
+      <button class="btn-primary btn-sm" style="margin-top: 16rpx;" bindtap="onCreateUser">确认录入员工</button>
+    </view>
+
+    <view wx:for="{{users}}" wx:key="empNo" class="member-row row-between">
+      <view class="flex-1">
+        <view class="row" style="gap: 10rpx;">
+          <text class="text-sm font-bold">{{item.name}}</text>
+          <text class="text-xs muted mono">{{item.empNo}}</text>
+          <text class="badge {{item.roleCls}}">{{item.roleLabel}}</text>
+          <text wx:if="{{!item.active}}" class="badge badge-urgent">已停用</text>
+        </view>
+        <view wx:if="{{item.department}}" class="text-xs muted" style="margin-top: 4rpx;">{{item.department}}</view>
+      </view>
+      <view wx:if="{{item.empNo !== '001'}}" class="row" style="gap: 16rpx;">
+        <text class="link-btn text-xs" data-empno="{{item.empNo}}" data-role="{{item.role}}" bindtap="onToggleManager">
+          {{item.role === 'manager' ? '降为员工' : '设为管理'}}
+        </text>
+        <text class="link-btn text-xs" data-empno="{{item.empNo}}" data-name="{{item.name}}" bindtap="onResetPwd">重置密码</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近动态 -->
+  <view class="card">
+    <view class="row-between" style="margin-bottom: 14rpx;">
+      <text class="text-md font-bold">最近协作动态</text>
+      <text class="text-xs muted">最新 {{events.length}} 条</text>
+    </view>
+    <view wx:if="{{!events.length}}" class="text-xs muted">暂无动态记录</view>
+    <view wx:for="{{events}}" wx:key="id" class="ev-row">
+      <view class="row-between">
+        <text class="text-xs font-bold">{{item.actorName}}</text>
+        <text class="text-xs muted">{{item.timeText}}</text>
+      </view>
+      <view class="text-xs muted" style="margin-top: 4rpx;">{{item.detail}}</view>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <button class="btn-danger btn-block logout-btn" bindtap="onLogout">退出当前账号</button>
+</view>

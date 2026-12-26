@@ -11,17 +11,46 @@ import socket
 import subprocess
 import tempfile
 import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-PUBLIC_DIR = os.path.join(ROOT, 'public')
-UPLOADS_DIR = os.path.join(ROOT, 'uploads')
-DATA_FILE = os.path.join(ROOT, 'data.json')
-SESSIONS_FILE = os.path.join(ROOT, 'sessions.json')
 
+
+def _load_local_env():
+    env_path = os.path.join(ROOT, '.env.local')
+    if not os.path.isfile(env_path):
+        return
+    try:
+        with open(env_path, 'r', encoding='utf-8') as f:
+            for line in f:
+                s = line.strip()
+                if not s or s.startswith('#') or '=' not in s:
+                    continue
+                k, v = s.split('=', 1)
+                k = k.strip()
+                v = v.strip().strip('"').strip("'")
+                if k and k not in os.environ:
+                    os.environ[k] = v
+    except Exception:
+        pass
+
+
+_load_local_env()
+
+DATA_DIR = os.environ.get('DATA_DIR', '').strip() or ROOT
+PUBLIC_DIR = os.path.join(ROOT, 'public')
+UPLOADS_DIR = os.path.join(DATA_DIR, 'uploads')
+DATA_FILE = os.path.join(DATA_DIR, 'data.json')
+SESSIONS_FILE = os.path.join(DATA_DIR, 'sessions.json')
+
+os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(UPLOADS_DIR, exist_ok=True)
 
 COMPANY_NAME = 'DOSO Robotics'
@@ -30,6 +59,291 @@ BOSS_EMP_NO = '001'
 DEFAULT_PASSWORD = os.environ.get('DEFAULT_PASSWORD', '123456')
 REGISTER_SECRET = os.environ.get('REGISTER_SECRET', 'QPKJyyds')
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB
+try:
+    SESSION_TTL_DAYS = max(1, int(os.environ.get('SESSION_TTL_DAYS', '5')))
+except ValueError:
+    SESSION_TTL_DAYS = 5
+SESSION_TTL_SECONDS = SESSION_TTL_DAYS * 86400
+
+# --- 企业微信（微信插件）实时消息推送配置（环境变量驱动，未配置时静默跳过） ---
+WECOM_CORP_ID = os.environ.get('WECOM_CORP_ID', '').strip()
+WECOM_AGENT_ID = os.environ.get('WECOM_AGENT_ID', '').strip()
+WECOM_SECRET = os.environ.get('WECOM_SECRET', '').strip()
+WECOM_MINIAPP_ID = os.environ.get('WECOM_MINIAPP_ID', '').strip()
+WECOM_PUSH_ALL = os.environ.get('WECOM_PUSH_ALL', '0').strip() in ('1', 'true', 'True', 'yes')
+BOARD_PUBLIC_URL = os.environ.get('BOARD_PUBLIC_URL', 'http://board.inovaxio.com').strip()
+WECOM_CALLBACK_TOKEN = os.environ.get('WECOM_CALLBACK_TOKEN', 'DosoBoardToken2026').strip()
+WECOM_CALLBACK_AES_KEY = os.environ.get('WECOM_CALLBACK_AES_KEY', 'DosoRoboticsTaskBoardAesKey20261226abcdefgh').strip()
+
+# --- 免域名 WxPusher 微信服务号实时弹窗推送（零依赖，配置环境变量即生效） ---
+WXPUSHER_APP_TOKEN = os.environ.get('WXPUSHER_APP_TOKEN', '').strip()
+WXPUSHER_TOPIC_IDS = [
+    int(x.strip()) for x in os.environ.get('WXPUSHER_TOPIC_IDS', '').split(',')
+    if x.strip().isdigit()
+]
+WXPUSHER_UIDS = [
+    x.strip() for x in os.environ.get('WXPUSHER_UIDS', '').split(',')
+    if x.strip()
+]
+
+
+def wxpusher_is_enabled():
+    return bool(WXPUSHER_APP_TOKEN and (WXPUSHER_TOPIC_IDS or WXPUSHER_UIDS))
+
+
+def _wxpusher_send_sync(title, description, emphasis_items=None):
+    if not wxpusher_is_enabled():
+        return {'ok': False, 'skipped': True, 'reason': '未配置 WxPusher 环境变量'}
+    lines = [f'<h3>{title}</h3>', f'<p>{description}</p>']
+    if emphasis_items:
+        lines.append('<ul>')
+        for k, v in emphasis_items:
+            if v:
+                lines.append(f'<li><b>{k}</b>：{v}</li>')
+        lines.append('</ul>')
+    body = {
+        'appToken': WXPUSHER_APP_TOKEN,
+        'content': ''.join(lines),
+        'summary': f'{title}｜{description}'[:96],
+        'contentType': 2,  # HTML 格式，排版美观清晰
+        'topicIds': WXPUSHER_TOPIC_IDS,
+        'uids': WXPUSHER_UIDS,
+        'verifyPayType': 0,
+    }
+    if BOARD_PUBLIC_URL:
+        body['url'] = BOARD_PUBLIC_URL
+    req = urllib.request.Request(
+        'https://wxpusher.zjiecode.com/api/send/message',
+        data=json.dumps(body, ensure_ascii=False).encode('utf-8'),
+        headers={'Content-Type': 'application/json; charset=utf-8'},
+        method='POST',
+    )
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        res = json.loads(resp.read().decode('utf-8'))
+    return {'ok': res.get('code') == 1000, 'response': res}
+
+
+# --- 纯 Python 标准库 AES-256-CBC 解密（用于企业微信接收消息服务器 URL 校验，零第三方依赖） ---
+_AES_SBOX = (
+    0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+    0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+    0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+    0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+    0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+    0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+    0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+    0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+    0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+    0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+    0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+    0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+    0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+    0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+    0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+    0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16,
+)
+_AES_INV_SBOX = [0] * 256
+for _i, _v in enumerate(_AES_SBOX):
+    _AES_INV_SBOX[_v] = _i
+
+
+def _aes_xtime(a):
+    return (((a << 1) ^ 0x1B) & 0xFF) if (a & 0x80) else (a << 1)
+
+
+def _aes_mul(a, b):
+    res = 0
+    while b:
+        if b & 1:
+            res ^= a
+        a = _aes_xtime(a)
+        b >>= 1
+    return res
+
+
+def _aes256_expand_key(key):
+    w = [list(key[i:i + 4]) for i in range(0, 32, 4)]
+    rcon = 1
+    for i in range(8, 60):
+        t = w[i - 1][:]
+        if i % 8 == 0:
+            t = [_AES_SBOX[t[1]] ^ rcon, _AES_SBOX[t[2]], _AES_SBOX[t[3]], _AES_SBOX[t[0]]]
+            rcon = _aes_xtime(rcon)
+        elif i % 8 == 4:
+            t = [_AES_SBOX[b] for b in t]
+        w.append([w[i - 8][j] ^ t[j] for j in range(4)])
+    return [sum(w[r * 4:(r + 1) * 4], []) for r in range(15)]
+
+
+def _aes256_decrypt_block(block, rkeys):
+    s = [block[i] ^ rkeys[14][i] for i in range(16)]
+    for rnd in range(13, -1, -1):
+        # InvShiftRows (column-major)
+        s = [
+            s[0], s[13], s[10], s[7],
+            s[4], s[1], s[14], s[11],
+            s[8], s[5], s[2], s[15],
+            s[12], s[9], s[6], s[3],
+        ]
+        s = [_AES_INV_SBOX[b] for b in s]
+        rk = rkeys[rnd]
+        s = [s[i] ^ rk[i] for i in range(16)]
+        if rnd > 0:
+            ns = [0] * 16
+            for c in range(4):
+                i = c * 4
+                a0, a1, a2, a3 = s[i], s[i + 1], s[i + 2], s[i + 3]
+                ns[i] = _aes_mul(a0, 14) ^ _aes_mul(a1, 11) ^ _aes_mul(a2, 13) ^ _aes_mul(a3, 9)
+                ns[i + 1] = _aes_mul(a0, 9) ^ _aes_mul(a1, 14) ^ _aes_mul(a2, 11) ^ _aes_mul(a3, 13)
+                ns[i + 2] = _aes_mul(a0, 13) ^ _aes_mul(a1, 9) ^ _aes_mul(a2, 14) ^ _aes_mul(a3, 11)
+                ns[i + 3] = _aes_mul(a0, 11) ^ _aes_mul(a1, 13) ^ _aes_mul(a2, 9) ^ _aes_mul(a3, 14)
+            s = ns
+    return bytes(s)
+
+
+def wecom_decrypt_echostr(echostr_b64):
+    aes_key = base64.b64decode(WECOM_CALLBACK_AES_KEY + '=')
+    iv = aes_key[:16]
+    cipher = base64.b64decode(echostr_b64)
+    rkeys = _aes256_expand_key(aes_key)
+    out = bytearray()
+    prev = iv
+    for i in range(0, len(cipher), 16):
+        blk = cipher[i:i + 16]
+        dec = _aes256_decrypt_block(blk, rkeys)
+        out.extend(dec[j] ^ prev[j] for j in range(16))
+        prev = blk
+    pad = out[-1]
+    if 1 <= pad <= 32:
+        out = out[:-pad]
+    msg_len = int.from_bytes(out[16:20], 'big')
+    return out[20:20 + msg_len].decode('utf-8')
+
+_wecom_token_lock = threading.Lock()
+_wecom_token_cache = {'token': '', 'expires_at': 0.0}
+
+
+def wecom_is_enabled():
+    return bool(WECOM_CORP_ID and WECOM_AGENT_ID and WECOM_SECRET)
+
+
+def _wecom_get_token():
+    now_ts = time.time()
+    with _wecom_token_lock:
+        if _wecom_token_cache['token'] and _wecom_token_cache['expires_at'] > now_ts + 300:
+            return _wecom_token_cache['token']
+        qs = urllib.parse.urlencode({'corpid': WECOM_CORP_ID, 'corpsecret': WECOM_SECRET})
+        url = f'https://qyapi.weixin.qq.com/cgi-bin/gettoken?{qs}'
+        req = urllib.request.Request(url, method='GET')
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+        if data.get('errcode', 0) != 0 or not data.get('access_token'):
+            raise RuntimeError(f"获取企业微信 token 失败: {data.get('errmsg', data)}")
+        _wecom_token_cache['token'] = data['access_token']
+        _wecom_token_cache['expires_at'] = now_ts + int(data.get('expires_in', 7200))
+        return _wecom_token_cache['token']
+
+
+def _wecom_send_sync(touser_list, title, description, task_id='', emphasis_items=None):
+    if not wecom_is_enabled():
+        return {'ok': False, 'skipped': True, 'reason': '未配置企业微信环境变量'}
+    if WECOM_PUSH_ALL or not touser_list:
+        touser = '@all'
+    else:
+        clean_ids = [str(x).strip() for x in touser_list if str(x).strip()]
+        touser = '|'.join(dict.fromkeys(clean_ids)) if clean_ids else '@all'
+
+    token = _wecom_get_token()
+    url = f'https://qyapi.weixin.qq.com/cgi-bin/message/send?access_token={urllib.parse.quote(token)}'
+    agent_id = int(WECOM_AGENT_ID) if WECOM_AGENT_ID.isdigit() else WECOM_AGENT_ID
+
+    if WECOM_MINIAPP_ID:
+        page_path = f'pages/detail/detail?id={task_id}' if task_id else 'pages/board/board'
+        content_items = []
+        for k, v in (emphasis_items or [])[:10]:
+            if v:
+                content_items.append({'key': str(k)[:10], 'value': str(v)[:30]})
+        body = {
+            'touser': touser,
+            'msgtype': 'miniprogram_notice',
+            'agentid': agent_id,
+            'miniprogram_notice': {
+                'appid': WECOM_MINIAPP_ID,
+                'page': page_path,
+                'title': str(title)[:12] or '事项进展提醒',
+                'description': str(description)[:12],
+                'emphasis_first_item': False,
+                'content_item': content_items or [{'key': '详情', 'value': str(description)[:30]}],
+            },
+        }
+    elif BOARD_PUBLIC_URL:
+        target_url = BOARD_PUBLIC_URL.rstrip('/') + (f'/#task={task_id}' if task_id else '')
+        # 使用企业微信 textcard 富文本标签，把具体细节完整展示在卡片内
+        card_parts = []
+        if emphasis_items:
+            for k, v in emphasis_items:
+                if v:
+                    v_str = str(v).replace('<', '＜').replace('>', '＞')
+                    if k in ('当前状态', '批注类型', '最新进展', '事项说明', '剩余待办'):
+                        card_parts.append(f'<div class="highlight">{k}：{v_str}</div>')
+                    else:
+                        card_parts.append(f'<div class="normal">{k}：{v_str}</div>')
+        elif description:
+            card_parts.append(f'<div class="normal">{str(description)}</div>')
+        card_desc = ''.join(card_parts)[:510]
+        body = {
+            'touser': touser,
+            'msgtype': 'textcard',
+            'agentid': agent_id,
+            'textcard': {
+                'title': str(title)[:128],
+                'description': card_desc or str(description)[:512],
+                'url': target_url,
+                'btntxt': '查看详情',
+            },
+        }
+    else:
+        body = {
+            'touser': touser,
+            'msgtype': 'text',
+            'agentid': agent_id,
+            'text': {
+                'content': f'{title}\n{description}',
+            },
+        }
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body, ensure_ascii=False).encode('utf-8'),
+        headers={'Content-Type': 'application/json; charset=utf-8'},
+        method='POST',
+    )
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        res = json.loads(resp.read().decode('utf-8'))
+    return {'ok': res.get('errcode', 0) == 0, 'response': res}
+
+
+def notify_wecom_async(touser_list, title, description, task_id='', emphasis_items=None):
+    if not wecom_is_enabled() and not wxpusher_is_enabled():
+        return
+
+    def _worker():
+        if wxpusher_is_enabled():
+            try:
+                wres = _wxpusher_send_sync(title, description, emphasis_items=emphasis_items)
+                if not wres.get('ok'):
+                    print(f'[WxPusher] 推送失败: {wres}', flush=True)
+            except Exception as exc:
+                print(f'[WxPusher] 推送异常: {exc}', flush=True)
+        if wecom_is_enabled():
+            try:
+                res = _wecom_send_sync(touser_list, title, description, task_id=task_id, emphasis_items=emphasis_items)
+                if not res.get('ok'):
+                    print(f'[WeCom] 推送失败: {res}', flush=True)
+            except Exception as exc:
+                print(f'[WeCom] 推送异常: {exc}', flush=True)
+
+    threading.Thread(target=_worker, daemon=True).start()
 
 ROLE_LABELS = {
     'boss': 'Boss',
@@ -438,7 +752,12 @@ def init_storage():
 
 def issue_token(user):
     token = secrets.token_urlsafe(32)
-    sessions[token] = {'empNo': user['empNo'], 'createdAt': now()}
+    now_ts = time.time()
+    sessions[token] = {
+        'empNo': user['empNo'],
+        'createdAt': now(),
+        'expiresAtTs': now_ts + SESSION_TTL_SECONDS,
+    }
     save_sessions()
     return token
 
@@ -504,9 +823,20 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *_args):
         pass
 
+    def send_cors_headers(self):
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Operation-Id')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_cors_headers()
+        self.end_headers()
+
     def send_json(self, code, data):
         payload = json.dumps(data, ensure_ascii=False).encode('utf-8')
         self.send_response(code)
+        self.send_cors_headers()
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(payload)))
@@ -534,6 +864,11 @@ class Handler(SimpleHTTPRequestHandler):
         sess = sessions.get(token)
         if not sess:
             return None
+        exp_ts = sess.get('expiresAtTs')
+        if exp_ts is not None and time.time() > float(exp_ts):
+            del sessions[token]
+            save_sessions()
+            return None
         user = find_user(sess.get('empNo'))
         if not user or not user.get('active', True):
             return None
@@ -549,6 +884,45 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
+
+        if path == '/health':
+            self.send_json(200, {'ok': True, 'service': SYSTEM_NAME})
+            return
+
+        if path == '/api/wecom/callback':
+            qs = parse_qs(parsed.query)
+            msg_sig = (qs.get('msg_signature') or [''])[0]
+            ts = (qs.get('timestamp') or [''])[0]
+            nonce = (qs.get('nonce') or [''])[0]
+            echostr = (qs.get('echostr') or [''])[0]
+            if not echostr:
+                return self.send_json(200, {'ok': True})
+            expected = hashlib.sha1(''.join(sorted([WECOM_CALLBACK_TOKEN, ts, nonce, echostr])).encode('utf-8')).hexdigest()
+            if not hmac.compare_digest(expected, msg_sig):
+                return self.send_json(403, {'error': '签名校验失败'})
+            try:
+                plain = wecom_decrypt_echostr(echostr).encode('utf-8')
+            except Exception as exc:
+                return self.send_json(400, {'error': f'解密失败：{exc}'})
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain; charset=utf-8')
+            self.send_header('Content-Length', str(len(plain)))
+            self.end_headers()
+            self.wfile.write(plain)
+            return
+
+        if path == '/api/wecom/status':
+            with lock:
+                user = self.current_user()
+                if not user:
+                    return self.send_json(401, {'error': '请先使用工号登录'})
+                return self.send_json(200, {
+                    'enabled': wecom_is_enabled() or wxpusher_is_enabled(),
+                    'wecomEnabled': wecom_is_enabled(),
+                    'wxpusherEnabled': wxpusher_is_enabled(),
+                    'miniappBound': bool(WECOM_MINIAPP_ID),
+                    'pushAll': WECOM_PUSH_ALL,
+                })
 
         if path == '/api/network':
             self.send_json(200, network_info())
@@ -672,8 +1046,29 @@ class Handler(SimpleHTTPRequestHandler):
                 if not user.get('active', True):
                     return self.send_json(403, {'error': '该工号已被停用，请联系管理层'})
                 token = issue_token(user)
+                wx_openid = self.headers.get('X-WX-OPENID', '').strip()
+                if wx_openid:
+                    for other in state['users']:
+                        if other.get('wxOpenId') == wx_openid and other['empNo'] != user['empNo']:
+                            other['wxOpenId'] = ''
+                            other['wxAutoLoginUntil'] = 0
+                    user['wxOpenId'] = wx_openid
+                    user['wxAutoLoginUntil'] = time.time() + SESSION_TTL_SECONDS
                 add_event('login', None, user, '登录系统')
                 save_state()
+                return self.send_json(200, {'token': token, 'user': sanitize_user(user)})
+
+            if path == '/api/auth/wx-auto-login':
+                wx_openid = self.headers.get('X-WX-OPENID', '').strip()
+                if not wx_openid:
+                    return self.send_json(401, {'error': '当前环境未携带微信身份'})
+                user = next((u for u in state['users'] if u.get('wxOpenId') == wx_openid and u.get('active', True)), None)
+                if not user:
+                    return self.send_json(401, {'error': '当前微信号尚未绑定工号'})
+                until_ts = float(user.get('wxAutoLoginUntil') or 0)
+                if until_ts and time.time() > until_ts:
+                    return self.send_json(401, {'error': f'免密登录已超过 {SESSION_TTL_DAYS} 天，请重新输入密码'})
+                token = issue_token(user)
                 return self.send_json(200, {'token': token, 'user': sanitize_user(user)})
 
             if path == '/api/auth/register':
@@ -690,6 +1085,10 @@ class Handler(SimpleHTTPRequestHandler):
                 if tok in sessions:
                     del sessions[tok]
                     save_sessions()
+                wx_openid = self.headers.get('X-WX-OPENID', '').strip()
+                if wx_openid and actor.get('wxOpenId') == wx_openid:
+                    actor['wxOpenId'] = ''
+                    save_state()
                 return self.send_json(200, {'ok': True})
 
             if path == '/api/auth/password':
@@ -933,6 +1332,23 @@ class Handler(SimpleHTTPRequestHandler):
                 state['tasks'].insert(0, task_item)
                 add_event('created', task_item, actor, f'新增事项【{project}】（{ITEM_STATUS_LABELS.get(item_status, "")}，{len(checklist)} 项待办）')
                 changed()
+                recipients = [eid for eid in assignee_ids if eid != actor['empNo']]
+                assignee_names = '、'.join((find_user(eid)['name'] if find_user(eid) else eid) for eid in assignee_ids) or '未指定'
+                prio_label = {'urgent': '紧急', 'high': '高优', 'normal': '常规'}.get(priority, '常规')
+                notify_wecom_async(
+                    recipients,
+                    title=f'新事项｜{title}',
+                    description=f'项目：{project}｜发起人：{actor["name"]}｜状态：{ITEM_STATUS_LABELS.get(item_status, "")}',
+                    task_id=task_item['id'],
+                    emphasis_items=[
+                        ('项目板块', project),
+                        ('优先级/状态', f'{prio_label} · {ITEM_STATUS_LABELS.get(item_status, "")}'),
+                        ('发起/负责', f'{actor["name"]} → {assignee_names}'),
+                        ('截止日期', deadline_at[:10] if deadline_at else ''),
+                        ('事项说明', (task_item['content'] or '')[:120]),
+                        ('待办/附件', f'{len(checklist)} 项待办，{len(task_attachments)} 个附件'),
+                    ],
+                )
                 return self.result(201, task_item, operation_id)
 
             # --- 事项操作 ---
@@ -983,6 +1399,23 @@ class Handler(SimpleHTTPRequestHandler):
                     task_item['updatedAt'] = now()
                     add_event('edited', task_item, actor, f'更新了事项信息（当前状态：{ITEM_STATUS_LABELS.get(task_item["status"], "")}）')
                     changed()
+                    recipients = [eid for eid in ([task_item.get('publisherId', '')] + task_item.get('assigneeIds', [])) if eid and eid != actor['empNo']]
+                    st_label = ITEM_STATUS_LABELS.get(task_item['status'], '')
+                    assignee_names = '、'.join((find_user(eid)['name'] if find_user(eid) else eid) for eid in task_item.get('assigneeIds', [])) or '未指定'
+                    notify_wecom_async(
+                        recipients,
+                        title=f'事项更新｜{task_item["title"]}',
+                        description=f'{actor["name"]} 更新了事项信息',
+                        task_id=task_item['id'],
+                        emphasis_items=[
+                            ('项目板块', task_item.get('project', '通用事项')),
+                            ('当前状态', st_label),
+                            ('负责成员', assignee_names),
+                            ('截止日期', (task_item.get('deadlineAt') or '')[:10]),
+                            ('事项说明', (task_item.get('content') or '')[:120]),
+                            ('操作人', actor['name']),
+                        ],
+                    )
                     return self.result(200, task_item, operation_id)
 
                 if action == 'delete':
@@ -993,6 +1426,18 @@ class Handler(SimpleHTTPRequestHandler):
                     cleanup_unused_uploads(task_item)
                     add_event('deleted', task_item, actor, f'删除了事项「{task_item["title"]}」')
                     changed()
+                    recipients = [eid for eid in ([task_item.get('publisherId', '')] + task_item.get('assigneeIds', [])) if eid and eid != actor['empNo']]
+                    notify_wecom_async(
+                        recipients,
+                        title=f'已删除事项｜{task_item["title"]}',
+                        description=f'{actor["name"]} 删除了事项',
+                        task_id='',
+                        emphasis_items=[
+                            ('项目板块', task_item.get('project', '通用事项')),
+                            ('事项名称', task_item['title']),
+                            ('操作人', actor['name']),
+                        ],
+                    )
                     return self.result(200, {'ok': True, 'id': task_item['id']}, operation_id)
 
                 if action == 'checklist':
@@ -1021,6 +1466,21 @@ class Handler(SimpleHTTPRequestHandler):
                     st_label = ITEM_STATUS_LABELS.get(task_item['status'], '')
                     add_event('checklist', task_item, actor, f'{verb}：{target_item["text"]}（状态：{st_label}）')
                     changed()
+                    done_cnt_now = sum(1 for c in cl if c.get('done'))
+                    recipients = [eid for eid in ([task_item.get('publisherId', ''), BOSS_EMP_NO] + task_item.get('assigneeIds', [])) if eid and eid != actor['empNo']]
+                    card_title = f'事项已完成｜{task_item["title"]}' if (done and task_item['status'] == 'done') else f'待办更新｜{task_item["title"]}'
+                    notify_wecom_async(
+                        recipients,
+                        title=card_title,
+                        description=f'{actor["name"]} {verb}：{target_item["text"]}',
+                        task_id=task_item['id'],
+                        emphasis_items=[
+                            ('项目板块', task_item.get('project', '通用事项')),
+                            ('当前状态', f'{st_label}（待办 {done_cnt_now}/{len(cl)}）'),
+                            ('变更子项', f'{verb}：{target_item["text"]}'),
+                            ('操作人', actor['name']),
+                        ],
+                    )
                     return self.result(200, task_item, operation_id)
 
                 if action == 'checklist-add':
@@ -1034,6 +1494,18 @@ class Handler(SimpleHTTPRequestHandler):
                     task_item['updatedAt'] = now()
                     add_event('checklist', task_item, actor, f'补充未完成项：{text}')
                     changed()
+                    recipients = [eid for eid in ([task_item.get('publisherId', '')] + task_item.get('assigneeIds', [])) if eid and eid != actor['empNo']]
+                    notify_wecom_async(
+                        recipients,
+                        title=f'新增待办｜{task_item["title"]}',
+                        description=f'{actor["name"]} 补充了待办：{text}',
+                        task_id=task_item['id'],
+                        emphasis_items=[
+                            ('项目板块', task_item.get('project', '通用事项')),
+                            ('新增待办', text),
+                            ('操作人', actor['name']),
+                        ],
+                    )
                     return self.result(201, task_item, operation_id)
 
                 if action == 'checklist-delete':
@@ -1088,6 +1560,23 @@ class Handler(SimpleHTTPRequestHandler):
                     summary_msg = f'状态更新为「{st_label}」' + (f'：{text}' if text else '')
                     add_event('update', task_item, actor, summary_msg)
                     changed()
+                    recipients = [eid for eid in ([task_item.get('publisherId', '')] + task_item.get('assigneeIds', [])) if eid and eid != actor['empNo']]
+                    if final_status == 'blocked' and BOSS_EMP_NO != actor['empNo']:
+                        recipients.append(BOSS_EMP_NO)
+                    notify_wecom_async(
+                        recipients,
+                        title=f'【{st_label}】{task_item["title"]}',
+                        description=f'{task_item["title"]}｜{actor["name"]}：{text or st_label}',
+                        task_id=task_item['id'],
+                        emphasis_items=[
+                            ('项目板块', task_item.get('project', '通用事项')),
+                            ('当前状态', st_label),
+                            ('最新进展', text or st_label),
+                            ('剩余待办', rec_remaining),
+                            ('成果附件', f'新增 {len(clean_attachments)} 个附件' if clean_attachments else ''),
+                            ('更新人', actor['name']),
+                        ],
+                    )
                     return self.result(200, task_item, operation_id)
 
                 if action == 'annotate':
@@ -1112,6 +1601,19 @@ class Handler(SimpleHTTPRequestHandler):
                     task_item['updatedAt'] = now()
                     add_event('annotated', task_item, actor, f'管理层批注【{ANNOTATION_TYPE_LABELS[ann_type]}】：{text}')
                     changed()
+                    recipients = [eid for eid in task_item.get('assigneeIds', []) if eid and eid != actor['empNo']]
+                    notify_wecom_async(
+                        recipients,
+                        title=f'批注：{ANNOTATION_TYPE_LABELS[ann_type]}',
+                        description=f'{task_item["title"]}｜{actor["name"]}：{text}',
+                        task_id=task_item['id'],
+                        emphasis_items=[
+                            ('事项名称', task_item['title']),
+                            ('批注类型', ANNOTATION_TYPE_LABELS[ann_type]),
+                            ('批注内容', text),
+                            ('批注人', actor['name']),
+                        ],
+                    )
                     return self.result(201, task_item, operation_id)
 
                 if action == 'comment':
@@ -1126,6 +1628,43 @@ class Handler(SimpleHTTPRequestHandler):
                     add_event('comment', task_item, actor, f'评论：{text}')
                     changed()
                     return self.result(201, comment, operation_id)
+
+            # --- 微信推送连通性测试（仅 Boss，优先测 WxPusher，其次企业微信） ---
+            if path == '/api/wecom/test':
+                if actor['role'] != 'boss':
+                    return self.result(403, {'error': '仅 Boss（001）可发起推送测试'}, operation_id)
+                if not wxpusher_is_enabled() and not wecom_is_enabled():
+                    return self.result(400, {'error': '尚未配置 WxPusher（WXPUSHER_APP_TOKEN + WXPUSHER_TOPIC_IDS）或企业微信环境变量'}, operation_id)
+                target_emp = str(payload.get('empNo', '')).strip() or actor['empNo']
+                try:
+                    if wxpusher_is_enabled():
+                        wres = _wxpusher_send_sync(
+                            title='DOSO 看板推送测试成功',
+                            description='免域名个人微信实时弹窗已连通，后续事项变更将自动提醒。',
+                            emphasis_items=[
+                                ('系统名称', f'{COMPANY_NAME} {SYSTEM_NAME}'),
+                                ('操作人', f'{actor["name"]} ({target_emp})'),
+                                ('状态', '推送通道正常'),
+                            ],
+                        )
+                        if wres.get('ok'):
+                            return self.result(200, {'ok': True, 'channel': 'wxpusher', 'message': '已通过 WxPusher 发送测试微信消息'}, operation_id)
+                        return self.result(502, {'error': f'WxPusher 返回失败：{wres.get("response")}'}, operation_id)
+                    res = _wecom_send_sync(
+                        [target_emp],
+                        title='推送测试成功',
+                        description=f'DOSO Robotics 事项进展看板已连通，接收工号：{target_emp}',
+                        emphasis_items=[
+                            ('系统名称', f'{COMPANY_NAME} {SYSTEM_NAME}'),
+                            ('测试工号', target_emp),
+                            ('状态', '推送通道正常'),
+                        ],
+                    )
+                    if res.get('ok'):
+                        return self.result(200, {'ok': True, 'channel': 'wecom', 'message': f'已向 {target_emp} 发送测试微信消息'}, operation_id)
+                    return self.result(502, {'error': f'企业微信返回失败：{res.get("response")}'}, operation_id)
+                except Exception as exc:
+                    return self.result(502, {'error': f'推送测试异常：{exc}'}, operation_id)
 
             # --- 动态审计删除 ---
             if path == '/api/audit/clear':

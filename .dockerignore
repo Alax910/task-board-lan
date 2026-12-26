@@ -1,0 +1,12 @@
+.git
+.gitignore
+miniprogram
+data.json
+sessions.json
+uploads
+*.log
+*.bat
+*.ps1
+*.hta
+__pycache__
+.DS_Store

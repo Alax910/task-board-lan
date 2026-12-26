@@ -3,3 +3,8 @@ sessions.json
 uploads/
 __pycache__/
 *.pyc
+.DS_Store
+.env.local
+.env
+cloudrun-deploy.zip
+public/WW_verify_*.txt

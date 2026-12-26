@@ -1,0 +1,118 @@
+<view class="container">
+  <view class="card">
+    <view class="field">
+      <text class="field-label">事项名称 *</text>
+      <input class="input-box" placeholder="例如：Lope 步态残差模型实机测试" value="{{title}}" bindinput="onInput" data-key="title" />
+    </view>
+
+    <view class="field">
+      <text class="field-label">所属项目 / 板块</text>
+      <input class="input-box" placeholder="例如：四足运控 / 结构硬件 / 通用事项" value="{{project}}" bindinput="onInput" data-key="project" />
+    </view>
+
+    <view class="field">
+      <text class="field-label">优先级</text>
+      <view class="pill-row">
+        <view
+          wx:for="{{priorityOptions}}"
+          wx:key="key"
+          class="pill {{priority === item.key ? 'pill-active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onPickPriority"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">当前状态</text>
+      <view class="pill-row">
+        <view
+          wx:for="{{statusOptions}}"
+          wx:key="key"
+          class="pill {{status === item.key ? 'pill-active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onPickStatus"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">截止日期（选填）</text>
+      <picker mode="date" value="{{deadlineAt}}" bindchange="onDeadlineChange">
+        <view class="input-box picker-val">{{deadlineAt || '点击选择截止日期'}}</view>
+      </picker>
+    </view>
+
+    <view class="field" style="margin-bottom: 0;">
+      <text class="field-label">事项说明</text>
+      <textarea
+        class="textarea-box"
+        placeholder="补充背景、目标指标或交付要求..."
+        value="{{content}}"
+        bindinput="onInput"
+        data-key="content"
+      />
+      <!-- 紧贴文字框下方的快捷上传条与附件列表 -->
+      <view class="row" style="gap: 14rpx; margin-top: 14rpx;">
+        <button class="btn-outline btn-sm flex-1" loading="{{uploading}}" bindtap="onChooseImages">+ 上传图片</button>
+        <button class="btn-outline btn-sm flex-1" loading="{{uploading}}" bindtap="onChooseFiles">+ 上传文件</button>
+      </view>
+      <view wx:if="{{attachments.length}}" class="att-list" style="margin-top: 14rpx; margin-bottom: 0;">
+        <view wx:for="{{attachments}}" wx:key="id" class="att-item row-between">
+          <view class="row flex-1" style="gap: 14rpx;">
+            <image wx:if="{{item.isImage}}" class="att-mini" src="{{item.fullUrl}}" mode="aspectFill" data-url="{{item.fullUrl}}" bindtap="onPreviewAtt" />
+            <view wx:else class="att-file-icon">文件</view>
+            <text class="text-sm flex-1 ellipsis">{{item.name}}</text>
+          </view>
+          <text class="del-btn" data-idx="{{index}}" bindtap="onRemoveAttachment">移除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 指派成员 -->
+  <view class="card" wx:if="{{users.length}}">
+    <text class="field-label">指派成员（选填，指派后会通过企业微信推送提醒）</text>
+    <view class="pill-row">
+      <view
+        wx:for="{{users}}"
+        wx:key="empNo"
+        class="pill {{assigneeMap[item.empNo] ? 'pill-active' : ''}}"
+        data-empno="{{item.empNo}}"
+        bindtap="onToggleAssignee"
+      >
+        {{item.name}} ({{item.empNo}})
+      </view>
+    </view>
+  </view>
+
+  <!-- 初始待办子项 -->
+  <view class="card">
+    <text class="field-label">待办子项（{{checklist.length}}）</text>
+    <view wx:for="{{checklist}}" wx:key="index" class="cl-row row-between">
+      <text class="text-sm flex-1">{{index + 1}}. {{item.text}}</text>
+      <text class="del-btn" data-idx="{{index}}" bindtap="onRemoveChecklist">移除</text>
+    </view>
+    <view class="row" style="gap: 12rpx; margin-top: 14rpx;">
+      <input
+        class="input-box flex-1"
+        style="height: 70rpx;"
+        placeholder="输入待办项后点击添加..."
+        value="{{draftChecklist}}"
+        bindinput="onInput"
+        data-key="draftChecklist"
+        confirm-type="done"
+        bindconfirm="onAddChecklist"
+      />
+      <view class="add-btn" bindtap="onAddChecklist">添加</view>
+    </view>
+  </view>
+
+  <button class="btn-primary btn-block submit-full" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
+    {{taskId ? '保存修改' : '发布事项'}}
+  </button>
+</view>

@@ -1,0 +1,248 @@
+<view class="container" wx:if="{{task}}">
+  <!-- 顶部主信息卡 -->
+  <view class="card">
+    <view class="row-between">
+      <view class="row-wrap">
+        <text class="proj-label">{{task.project}}</text>
+        <text class="badge {{task.statusCls}}">{{task.statusLabel}}</text>
+        <text wx:if="{{task.priority !== 'normal'}}" class="badge {{task.priorityCls}}">{{task.priorityLabel}}</text>
+      </view>
+      <view wx:if="{{canEdit || canDelete}}" class="row" style="gap: 16rpx;">
+        <text wx:if="{{canEdit}}" class="action-link" bindtap="onEditTask">编辑</text>
+        <text wx:if="{{canDelete}}" class="action-link danger-link" bindtap="onDeleteTask">删除</text>
+      </view>
+    </view>
+
+    <view class="detail-title">{{task.title}}</view>
+
+    <view wx:if="{{task.content}}" class="detail-content">{{task.content}}</view>
+
+    <view class="meta-grid">
+      <view class="meta-item">
+        <text class="meta-k">发起人</text>
+        <text class="meta-v">{{task.publisherName}}</text>
+      </view>
+      <view class="meta-item">
+        <text class="meta-k">负责成员</text>
+        <text class="meta-v">{{task.assigneeNames || '未指定'}}</text>
+      </view>
+      <view wx:if="{{task.deadlineText}}" class="meta-item">
+        <text class="meta-k">截止时间</text>
+        <text class="meta-v">{{task.deadlineText}}</text>
+      </view>
+      <view class="meta-item">
+        <text class="meta-k">最近更新</text>
+        <text class="meta-v">{{task.updatedText}}</text>
+      </view>
+    </view>
+
+    <!-- 事项附件图片 -->
+    <view wx:if="{{task.imageAttachments.length}}" class="att-grid">
+      <image
+        wx:for="{{task.imageAttachments}}"
+        wx:key="id"
+        class="att-thumb"
+        src="{{item.fullUrl}}"
+        mode="aspectFill"
+        data-url="{{item.fullUrl}}"
+        data-urls="{{task.imageUrls}}"
+        bindtap="onPreviewImage"
+      />
+    </view>
+
+    <!-- 事项非图片文件附件 -->
+    <view wx:if="{{task.fileAttachments.length}}" class="file-list">
+      <view
+        wx:for="{{task.fileAttachments}}"
+        wx:key="id"
+        class="file-chip row-between"
+        data-url="{{item.fullUrl}}"
+        data-name="{{item.name}}"
+        bindtap="onOpenFile"
+      >
+        <text class="text-xs flex-1 ellipsis">📎 {{item.name}}</text>
+        <text class="text-xs action-link">打开</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 待办子项 -->
+  <view class="card">
+    <view class="row-between section-head">
+      <text class="section-title">待办子项</text>
+      <text class="text-xs muted mono">{{task.checklistDone}}/{{task.checklist.length}}</text>
+    </view>
+
+    <view wx:if="{{task.checklist.length}}">
+      <view wx:for="{{task.checklist}}" wx:key="id" class="sub-item row-between">
+        <view class="row flex-1" data-itemid="{{item.id}}" data-done="{{item.done}}" bindtap="onToggleChecklist">
+          <view class="check-box {{item.done ? 'check-box-done' : ''}}">
+            <text wx:if="{{item.done}}">✓</text>
+          </view>
+          <text class="sub-text {{item.done ? 'sub-text-done' : ''}}">{{item.text}}</text>
+        </view>
+        <text class="del-sub" data-itemid="{{item.id}}" bindtap="onDeleteChecklist">✕</text>
+      </view>
+    </view>
+    <view wx:else class="text-xs muted" style="padding: 12rpx 0;">暂无待办子项</view>
+
+    <view class="quick-add row">
+      <input
+        class="quick-input flex-1"
+        placeholder="补充新的待办子项..."
+        value="{{newChecklistText}}"
+        bindinput="onNewChecklistInput"
+        confirm-type="send"
+        bindconfirm="onAddChecklist"
+      />
+      <view class="quick-btn" bindtap="onAddChecklist">添加</view>
+    </view>
+  </view>
+
+  <!-- 同步最新进展 -->
+  <view class="card">
+    <view class="section-head">
+      <text class="section-title">同步最新进展</text>
+    </view>
+
+    <view class="status-pills">
+      <view
+        wx:for="{{statusOptions}}"
+        wx:key="key"
+        class="st-pill {{updateStatus === item.key ? 'st-pill-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onPickStatus"
+      >
+        {{item.label}}
+      </view>
+    </view>
+
+    <textarea
+      class="textarea-box"
+      placeholder="填写目前进展、阶段结论或遇到的卡点..."
+      value="{{updateText}}"
+      bindinput="onUpdateTextInput"
+      maxlength="2000"
+    />
+
+    <input
+      wx:if="{{updateStatus !== 'done'}}"
+      class="input-box"
+      style="margin-top: 16rpx;"
+      placeholder="剩余待办/下步计划说明（选填）"
+      value="{{updateRemaining}}"
+      bindinput="onUpdateRemainingInput"
+    />
+
+    <!-- 上传成果图片与文件 -->
+    <view class="upload-bar">
+      <view class="att-grid" wx:if="{{pendingUploads.length}}">
+        <view wx:for="{{pendingUploads}}" wx:key="id" class="thumb-wrap">
+          <image wx:if="{{item.isImage}}" class="att-thumb" src="{{item.fullUrl}}" mode="aspectFill" />
+          <view wx:else class="file-thumb">
+            <text class="file-thumb-txt">{{item.name}}</text>
+          </view>
+          <view class="thumb-del" data-idx="{{index}}" bindtap="onRemovePendingUpload">✕</view>
+        </view>
+      </view>
+      <view class="row-between" style="margin-top: 16rpx; gap: 12rpx;">
+        <view class="row" style="gap: 10rpx;">
+          <button class="btn-outline btn-sm" bindtap="onChooseUpdateImage" loading="{{uploading}}">+ 图片</button>
+          <button class="btn-outline btn-sm" bindtap="onChooseUpdateFile" loading="{{uploading}}">+ 文件</button>
+        </view>
+        <button class="btn-primary btn-sm" bindtap="onSubmitUpdate" loading="{{submittingUpdate}}">
+          提交进展
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 管理层批注 -->
+  <view class="card" wx:if="{{task.annotations.length || canAnnotate}}">
+    <view class="section-head">
+      <text class="section-title">管理层批注与提醒</text>
+    </view>
+
+    <view wx:for="{{task.annotations}}" wx:key="id" class="ann-item">
+      <view class="row-between">
+        <text class="ann-type">{{item.typeLabel}} · {{item.authorName}}</text>
+        <text class="text-xs muted">{{item.timeText}}</text>
+      </view>
+      <view class="ann-body">{{item.text}}</view>
+    </view>
+
+    <view wx:if="{{canAnnotate}}" class="ann-form">
+      <view class="status-pills" style="margin-bottom: 14rpx;">
+        <view
+          wx:for="{{annTypes}}"
+          wx:key="key"
+          class="st-pill {{annType === item.key ? 'st-pill-active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onPickAnnType"
+        >
+          {{item.label}}
+        </view>
+      </view>
+      <view class="quick-add row">
+        <input
+          class="quick-input flex-1"
+          placeholder="输入指导建议、风险提醒或认可..."
+          value="{{annText}}"
+          bindinput="onAnnTextInput"
+        />
+        <view class="quick-btn" bindtap="onSubmitAnnotation">发表</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 进展记录时间线 -->
+  <view class="card">
+    <view class="section-head">
+      <text class="section-title">进展记录（{{task.updates.length}}）</text>
+    </view>
+    <view wx:if="{{!task.updates.length}}" class="text-xs muted">暂无进展记录</view>
+    <view wx:for="{{task.updates}}" wx:key="id" class="timeline-item">
+      <view class="row-between">
+        <view class="row" style="gap: 10rpx;">
+          <text class="text-sm font-bold">{{item.authorName}}</text>
+          <text class="badge {{item.statusCls}}">{{item.statusLabel}}</text>
+        </view>
+        <text class="text-xs muted">{{item.timeText}}</text>
+      </view>
+      <view wx:if="{{item.text}}" class="timeline-text">{{item.text}}</view>
+      <view wx:if="{{item.remainingNote}}" class="text-xs muted" style="margin-top: 6rpx;">
+        剩余：{{item.remainingNote}}
+      </view>
+      <view wx:if="{{item.imageAttachments.length}}" class="att-grid" style="margin-top: 12rpx;">
+        <image
+          wx:for="{{item.imageAttachments}}"
+          wx:for-item="img"
+          wx:key="id"
+          class="att-thumb"
+          src="{{img.fullUrl}}"
+          mode="aspectFill"
+          data-url="{{img.fullUrl}}"
+          data-urls="{{item.imageUrls}}"
+          bindtap="onPreviewImage"
+        />
+      </view>
+      <view wx:if="{{item.fileAttachments.length}}" class="file-list">
+        <view
+          wx:for="{{item.fileAttachments}}"
+          wx:for-item="doc"
+          wx:key="id"
+          class="file-chip row-between"
+          data-url="{{doc.fullUrl}}"
+          data-name="{{doc.name}}"
+          bindtap="onOpenFile"
+        >
+          <text class="text-xs flex-1 ellipsis">📎 {{doc.name}}</text>
+          <text class="text-xs action-link">打开</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 个人主体审核合规：隐藏自由评论区，进展沟通统一通过上方“同步最新进展”记录 -->
+</view>
+<view wx:else class="empty-box">{{loading ? '正在加载事项详情...' : '未找到该事项'}}</view>

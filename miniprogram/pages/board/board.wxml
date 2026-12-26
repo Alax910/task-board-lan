@@ -1,0 +1,108 @@
+<view class="container">
+  <!-- 顶部欢迎与搜索 -->
+  <view class="top-bar">
+    <view class="row-between">
+      <view>
+        <view class="brand-mini">DOSO ROBOTICS</view>
+        <view class="text-lg">事项进展总览</view>
+      </view>
+      <view wx:if="{{user}}" class="user-pill" bindtap="goMine">
+        <text class="text-xs font-medium">{{user.name}}</text>
+        <text class="text-xs muted"> · {{user.empNo}}</text>
+      </view>
+    </view>
+
+    <view class="search-wrap">
+      <input
+        class="search-input"
+        placeholder="搜索事项名称、项目板块或进展..."
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+      />
+      <text wx:if="{{keyword}}" class="search-clear" bindtap="onClearSearch">✕</text>
+    </view>
+
+    <!-- 状态统计胶囊筛选 -->
+    <scroll-view scroll-x="true" class="filter-scroll" show-scrollbar="{{false}}">
+      <view class="filter-row">
+        <view
+          wx:for="{{statusFilters}}"
+          wx:key="key"
+          class="filter-pill {{activeStatus === item.key ? 'filter-pill-active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onSelectStatus"
+        >
+          <text>{{item.label}}</text>
+          <text class="filter-count">{{item.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 加载中 -->
+  <view wx:if="{{loading && !groups.length}}" class="empty-box">正在同步最新事项...</view>
+
+  <!-- 空状态 -->
+  <view wx:elif="{{!groups.length}}" class="empty-box">
+    <view>暂无符合条件的事项</view>
+    <view wx:if="{{canPublish}}" class="empty-action">
+      <button class="btn-primary btn-sm" bindtap="onCreateTask">+ 新建第一个事项</button>
+    </view>
+  </view>
+
+  <!-- 瑞士编号项目分组 -->
+  <block wx:else>
+    <view wx:for="{{groups}}" wx:key="project" class="project-group">
+      <view class="group-head row-between">
+        <view class="row">
+          <text class="group-num mono">{{item.indexLabel}}</text>
+          <text class="group-name">{{item.project}}</text>
+        </view>
+        <text class="text-xs muted">{{item.tasks.length}} 项</text>
+      </view>
+
+      <view
+        wx:for="{{item.tasks}}"
+        wx:for-item="task"
+        wx:key="id"
+        class="card task-card"
+        data-id="{{task.id}}"
+        bindtap="onOpenDetail"
+      >
+        <view class="row-between task-top">
+          <view class="row-wrap">
+            <text class="badge {{task.statusCls}}">{{task.statusLabel}}</text>
+            <text wx:if="{{task.priority !== 'normal'}}" class="badge {{task.priorityCls}}">{{task.priorityLabel}}</text>
+          </view>
+          <text class="text-xs muted">{{task.updatedText}}</text>
+        </view>
+
+        <view class="task-title">{{task.title}}</view>
+
+        <view wx:if="{{task.currentSummary}}" class="task-summary">
+          <text class="summary-tag">进展</text>
+          <text class="summary-text">{{task.currentSummary}}</text>
+        </view>
+        <view wx:elif="{{task.content}}" class="task-desc">{{task.content}}</view>
+
+        <!-- 待办进度条 -->
+        <view wx:if="{{task.checklistTotal > 0}}" class="progress-wrap">
+          <view class="progress-track">
+            <view class="progress-fill" style="width: {{task.checklistPercent}}%;"></view>
+          </view>
+          <text class="text-xs muted mono">{{task.checklistDone}}/{{task.checklistTotal}}</text>
+        </view>
+
+        <view class="task-foot row-between">
+          <text class="text-xs muted flex-1 ellipsis">
+            {{task.assigneeNames ? '负责：' + task.assigneeNames : '未指派特定成员'}}
+          </text>
+          <text wx:if="{{task.deadlineText}}" class="text-xs muted">截止 {{task.deadlineText}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- Boss / 管理层悬浮新增按钮 -->
+  <view wx:if="{{canPublish}}" class="fab-btn" bindtap="onCreateTask">+ 新增事项</view>
+</view>

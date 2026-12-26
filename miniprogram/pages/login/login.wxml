@@ -1,0 +1,86 @@
+<view class="login-wrap">
+  <view class="brand-head">
+    <view class="brand-kicker">DOSO ROBOTICS</view>
+    <view class="brand-title">事项进展清单</view>
+    <view class="brand-sub">项目进度记录 · 清单实时同步</view>
+  </view>
+
+  <view class="card login-card">
+    <view class="field">
+      <text class="field-label">成员编号</text>
+      <input
+        class="input-box"
+        placeholder="请输入编号（例如 001）"
+        value="{{empNo}}"
+        bindinput="onEmpNoInput"
+        confirm-type="next"
+      />
+    </view>
+
+    <view class="field">
+      <text class="field-label">访问密码</text>
+      <input
+        class="input-box"
+        password="{{true}}"
+        placeholder="请输入密码"
+        value="{{password}}"
+        bindinput="onPasswordInput"
+        confirm-type="done"
+        bindconfirm="onSubmit"
+      />
+    </view>
+
+    <view wx:if="{{errorMsg}}" class="error-tip">{{errorMsg}}</view>
+
+    <button class="btn-primary btn-block submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
+      进入清单 →
+    </button>
+
+    <view class="hint-row">编号由管理员统一分配</view>
+  </view>
+
+  <!-- 折叠式后端连接设置（方便本地联调 / 局域网真机 / 微信云托管切换） -->
+  <view class="server-toggle" bindtap="toggleServerConfig">
+    <text class="muted text-xs">连接设置：{{mode === 'cloud' ? '微信云托管' : apiBaseUrl}}</text>
+    <text class="toggle-arrow text-xs">{{showServerConfig ? '收起 ▲' : '切换 ▼'}}</text>
+  </view>
+
+  <view wx:if="{{showServerConfig}}" class="card server-card">
+    <view class="field">
+      <text class="field-label">连接模式</text>
+      <view class="mode-pills">
+        <view class="mode-pill {{mode === 'http' ? 'mode-pill-active' : ''}}" data-mode="http" bindtap="onSelectMode">
+          直连服务 (HTTP/HTTPS)
+        </view>
+        <view class="mode-pill {{mode === 'cloud' ? 'mode-pill-active' : ''}}" data-mode="cloud" bindtap="onSelectMode">
+          微信云托管 (免域名)
+        </view>
+      </view>
+    </view>
+
+    <block wx:if="{{mode === 'http'}}">
+      <view class="field">
+        <text class="field-label">服务端地址</text>
+        <input
+          class="input-box"
+          placeholder="例如 http://localhost:8787 或局域网 IP"
+          value="{{apiBaseUrl}}"
+          bindinput="onBaseUrlInput"
+        />
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="field">
+        <text class="field-label">云托管环境 ID (env)</text>
+        <input class="input-box" placeholder="例如 prod-xxxxxx" value="{{cloudEnv}}" bindinput="onCloudEnvInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">云托管服务名 (service)</text>
+        <input class="input-box" placeholder="例如 task-board" value="{{cloudService}}" bindinput="onCloudServiceInput" />
+      </view>
+    </block>
+
+    <button class="btn-outline btn-sm" bindtap="onSaveServerConfig">保存连接配置</button>
+  </view>
+</view>

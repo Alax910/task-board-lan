@@ -1,0 +1,39 @@
+.profile-card {
+  padding: 30rpx 28rpx;
+}
+
+.sub-panel {
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f1f3f5;
+}
+
+.link-btn {
+  color: #2563eb;
+  font-size: 25rpx;
+  font-weight: 500;
+}
+
+.member-row {
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f1f3f5;
+  gap: 14rpx;
+}
+
+.member-row:last-child {
+  border-bottom: none;
+}
+
+.ev-row {
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #f7f8fa;
+}
+
+.ev-row:last-child {
+  border-bottom: none;
+}
+
+.logout-btn {
+  width: 100%;
+  margin-top: 12rpx;
+}

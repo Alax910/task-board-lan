@@ -1,0 +1,39 @@
+{
+  "pages": [
+    "pages/board/board",
+    "pages/checklist/checklist",
+    "pages/mine/mine",
+    "pages/login/login",
+    "pages/detail/detail",
+    "pages/task-form/task-form"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "DOSO 事项进展看板",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f7f8fa"
+  },
+  "tabBar": {
+    "color": "#667085",
+    "selectedColor": "#17202a",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/board/board",
+        "text": "事项总览"
+      },
+      {
+        "pagePath": "pages/checklist/checklist",
+        "text": "待完成"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "团队与我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

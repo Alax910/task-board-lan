@@ -387,6 +387,39 @@ th{background:var(--surface-2);color:var(--muted);font-weight:600;font-size:12px
 tr:last-child td{border-bottom:none}
 tr:hover td{background:#fafaf8}
 
+/* 手机端员工档案卡片（<=768px 自动替换宽表格，彻底消除左右拖动） */
+.users-mobile-list{display:none}
+.user-m-card{
+  padding:15px 16px;border-bottom:1px solid var(--line);
+  display:flex;flex-direction:column;gap:10px;background:#ffffff;
+}
+.user-m-card:last-child{border-bottom:none}
+.user-m-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.user-m-ident{display:flex;align-items:baseline;gap:8px;min-width:0}
+.user-m-name{font-size:15.5px;font-weight:700;color:#111111;white-space:nowrap}
+.user-m-empno{font-size:12.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.user-m-badges{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.user-m-meta{font-size:12.5px;color:var(--text-2);line-height:1.5;word-break:break-word}
+.user-m-actions{display:flex;flex-wrap:wrap;gap:6px}
+
+@media (max-width:768px){
+  html,body{overflow-x:hidden;max-width:100%}
+  .container{padding:14px 12px 48px}
+  .topbar{padding:10px 12px;gap:8px}
+  .table-head{padding:14px 14px;gap:10px}
+  .users-desktop-table{display:none}
+  .users-mobile-list{display:block}
+  .modal{padding:18px 16px;max-height:92vh}
+  .card-head{padding:15px 15px 10px}
+  .card-body{padding:0 15px 14px}
+  .card-foot{padding:10px 15px}
+  .remain-panel{padding:15px 14px}
+  .file-chip{max-width:100%}
+}
+@media (max-width:420px){
+  .status-selector{grid-template-columns:repeat(2,1fr)}
+}
+
 /* 弹窗与抽屉 */
 .modal-mask{
   position:fixed;inset:0;background:rgba(17,17,17,.36);
@@ -867,9 +900,8 @@ tr:hover td{background:#fafaf8}
 <div class="toast" id="toast"></div>
 
 <script>
-// 清理旧持久化 token，改用会话级存储：新打开网址初始始终进入登录/注册界面
-localStorage.removeItem('qp_token');
-let token = sessionStorage.getItem('qp_token') || '';
+// 持久化保存本终端登录态，微信或浏览器重开自动免登
+let token = localStorage.getItem('qp_token') || sessionStorage.getItem('qp_token') || '';
 let me = null;
 let state = { users: [], tasks: [], events: [] };
 let activeTab = 'overview';
@@ -997,20 +1029,26 @@ function clearSession() {
   if (es) { es.close(); es = null; }
   document.getElementById('appView').style.display = 'none';
   document.getElementById('authView').style.display = 'flex';
+  const lastEmp = localStorage.getItem('qp_last_empno') || '';
+  const empEl = document.getElementById('loginEmpNo');
+  if (empEl && !empEl.value && lastEmp) empEl.value = lastEmp;
 }
 
 async function submitLogin(e) {
   e.preventDefault();
   try {
+    const empVal = document.getElementById('loginEmpNo').value.trim();
     const res = await api('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({
-        empNo: document.getElementById('loginEmpNo').value.trim(),
+        empNo: empVal,
         password: document.getElementById('loginPwd').value,
       }),
     });
     token = res.token;
     me = res.user;
+    localStorage.setItem('qp_token', token);
+    localStorage.setItem('qp_last_empno', empVal);
     sessionStorage.setItem('qp_token', token);
     await bootApp();
     toast(`欢迎回来，${me.name}`);
@@ -1422,7 +1460,7 @@ function renderUsers() {
           <button class="btn btn-primary" onclick="openUserModal()">+ 录入新员工</button>
         </div>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap users-desktop-table">
         <table>
           <thead>
             <tr>
@@ -1460,6 +1498,44 @@ function renderUsers() {
             }).join('')}
           </tbody>
         </table>
+      </div>
+      <div class="users-mobile-list">
+        ${state.users.map(u => {
+          const rm = ROLE_META[u.role] || ROLE_META.worker;
+          const canManage = isBoss || u.role === 'worker';
+          const isSelfBoss = u.empNo === '001';
+          const metaParts = [];
+          if (u.skills) metaParts.push('方向：' + esc(u.skills));
+          if (u.contact) metaParts.push('联系：' + esc(u.contact));
+          return `
+            <div class="user-m-card">
+              <div class="user-m-top">
+                <div class="user-m-ident">
+                  <span class="user-m-name">${esc(u.name)}</span>
+                  <span class="user-m-empno">${esc(u.empNo)}</span>
+                </div>
+                <div class="user-m-badges">
+                  <span class="badge ${rm.cls}">${rm.label}</span>
+                  ${u.active !== false ? '<span class="badge b-done">在职</span>' : '<span class="badge b-urgent">已停用</span>'}
+                </div>
+              </div>
+              ${metaParts.length ? `<div class="user-m-meta">${metaParts.join(' · ')}</div>` : ''}
+              ${canManage ? `
+                <div class="user-m-actions">
+                  ${isBoss && !isSelfBoss ? (
+                    u.role === 'manager'
+                      ? `<button class="btn btn-xs" onclick="changeRole('${u.empNo}','worker')">取消管理层</button>`
+                      : `<button class="btn btn-xs btn-soft" onclick="changeRole('${u.empNo}','manager')">设为管理层</button>`
+                  ) : ''}
+                  <button class="btn btn-xs" onclick="openUserModal('${u.empNo}')">编辑</button>
+                  <button class="btn btn-xs" onclick="resetUserPwd('${u.empNo}')">重置密码</button>
+                  ${!isSelfBoss ? `<button class="btn btn-xs" onclick="toggleUserActive('${u.empNo}',${u.active === false})">${u.active === false ? '启用' : '停用'}</button>` : ''}
+                  ${!isSelfBoss ? `<button class="btn btn-xs btn-danger" onclick="deleteUser('${esc(u.empNo)}')">注销</button>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
       </div>
     </div>
   `;
